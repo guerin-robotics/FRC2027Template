@@ -25,16 +25,21 @@ Launches WPILib robot simulation, connects ClaudeScope to the live NT4 feed, and
 ```java
 var nt = NetworkTableInstance.getDefault();
 DriverStationSim.setEnabled(nt.getEntry("/Sim/Enable").getBoolean(false));
-DriverStationSim.setAutonomous(nt.getEntry("/Sim/Autonomous").getBoolean(false));
-DriverStationSim.setTest(nt.getEntry("/Sim/Test").getBoolean(false));
+DriverStationSim.setRobotMode(
+    nt.getEntry("/Sim/Autonomous").getBoolean(false)
+        ? RobotMode.AUTONOMOUS
+        : nt.getEntry("/Sim/Test").getBoolean(false) ? RobotMode.UTILITY : RobotMode.TELEOPERATED);
 DriverStationSim.notifyNewData();
 ```
 
 **Add imports if missing:**
 ```java
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
+import org.wpilib.hardware.hal.RobotMode;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.simulation.DriverStationSim;
 ```
+
+> **2027 OpModes (not verified in sim):** the robot program is now chosen by OpMode, not just mode. `DriverStationSim.setOpMode(long)` takes an OpMode id, which this snippet does not set, so the robot may enable with no OpMode selected. Work out how to pick the id of a `frc.robot.opmodes.OpModes` entry (and add a `/Sim/OpMode` key) the first time you run this on the 2027 template. `/Sim/Test` now means the `UTILITY` mode.
 
 > WPILib simulation's DS enable state is internal to HALSim — not exposed as an NT key by default. This hook is the only way to enable the robot from outside the process. The FRC DS app and SimGUI both use a custom HALSim protocol Claude cannot interact with.
 
