@@ -116,7 +116,9 @@ path runs. About 45 keys publish per loop while one does, so watch `LoopTiming/`
 ### Auto preview and start-pose check
 
 `autos/AutoPreview` draws the selected routine's paths on the "Auto Preview" widget while disabled,
-flipped and mirrored the way they will run, converts them to Center/Red, and logs `Auto/StartCheck/DistanceInches`,
+flipped and mirrored the way they will run. Use Elastic's **Blue Wall (WPILib Pre-2027)** coordinate
+system for this widget (the Rebuilt field default). The pose logs and start checks use Center/Red,
+including `Auto/StartCheck/DistanceInches`,
 `RotationDiffDegrees`, `PositionOK` and `RotationOK` (tolerances `Constants.Thresholds.START_POSE_*`,
 6 in and 5°). During auto it shows the active leg and the closest point on it. It reloads when the
 auto, the alliance or the side changes — the alliance often arrives from the FMS after the auto is
