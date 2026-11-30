@@ -155,6 +155,9 @@ $env:INCLUDE='{*.wpilog,*.hoot}'; $env:INTERVAL=300; .\tools\log-sync\sync-logs.
 
 ## Notes
 
+Synced logs keep the poses from their source robot build. Use Center/Red (Systemcore) for logs
+from this template after the frame migration and the original frame for older runs.
+
 - `.hoot` (CTRE signal) logs are large; they're excluded by default. Include them
   deliberately if you have the bandwidth.
 - This is laptop-side tooling only — it touches nothing under `src/` and does not

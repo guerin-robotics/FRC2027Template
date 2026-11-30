@@ -16,7 +16,8 @@ import org.wpilib.telemetry.Telemetry;
 /**
  * "Auto Preview" field widget: draws the selected auto's BLine paths exactly as they will run
  * (alliance flip, then Left/Right mirror), checks the robot is standing on the start pose, and
- * while the auto runs shows the active leg and the closest point on it.
+ * while the auto runs shows the active leg and the closest point on it. Display and start checks
+ * use Center/Red coordinates.
  *
  * <p>The preview reloads whenever the selected auto, the alliance <b>or</b> the Left/Right side
  * changes. The alliance usually arrives late, from the FMS, after the drive team has already picked
@@ -61,13 +62,13 @@ public final class AutoPreview {
     Telemetry.log("Auto Preview", field);
   }
 
-  /** The leg FollowPath is running, as it transformed it (the path the robot actually follows). */
+  /** The leg FollowPath is running, converted to Center/Red by the logging consumer. */
   public void showActivePath(Translation2d[] translations) {
     field.getObject("activePath").setPoses(toPoses(translations));
     publish();
   }
 
-  /** The closest point on the active segment to the robot. */
+  /** The closest point on the active segment to the robot, in Center/Red. */
   public void showClosestPoint(Pose2d pose) {
     field.getObject("closestPoint").setPose(pose);
     publish();
@@ -124,9 +125,11 @@ public final class AutoPreview {
         if (mirror) {
           path.mirror();
         }
-        poses.addAll(toPoses(path.getTranslations().toArray(Translation2d[]::new)));
+        for (Translation2d translation : path.getTranslations()) {
+          poses.add(new Pose2d(BLineAutos.convertFieldFrame(translation), Rotation2d.ZERO));
+        }
         if (i == 0) {
-          startPose = path.getStartPose();
+          startPose = BLineAutos.convertFieldFrame(path.getStartPose());
           startHeadingConstrained =
               path.getPathElements().stream()
                   .anyMatch(e -> e instanceof Path.Waypoint || e instanceof Path.RotationTarget);

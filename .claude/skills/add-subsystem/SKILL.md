@@ -364,6 +364,9 @@ Do not, without being asked:
 
 If the request needs one of those, say so and ask.
 
+Author field targets in Center/Red from the red perspective. Apply `AllianceFlipUtil`
+at the call site for blue. See [Field coordinates](../../../docs/robot-spec.md#field-coordinates).
+
 ---
 
 ## Related

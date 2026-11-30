@@ -84,15 +84,14 @@ triggers
 
 Flip **inside** the supplier. Flipping once into a local at binding time captures whatever
 alliance was known when `RobotContainer` was constructed — usually none, before the FMS connects
-— and drives the red alliance to the blue-side pose all match.
+— and leaves the blue alliance with the red-side pose all match.
 
 Like the heading supplier above, `targetPoseSupplier` is read every loop — a dynamic target (e.g.
 "nearest scoring face") is just a supplier that recomputes which pose to return.
 
-**Not alliance-flipped internally.** `driveToPose` takes an absolute, blue-alliance-origin pose
-and drives to exactly that. Flip it yourself with `AllianceFlipUtil.apply(...)` before handing it
-over — see the next section for why that has to happen at the call site rather than inside
-`FieldConstants`.
+`driveToPose` takes an absolute [Center/Red](robot-spec.md#field-coordinates) pose.
+Apply `AllianceFlipUtil.apply(...)` inside the supplier for a red-authored target that
+should rotate for blue.
 
 **Gating a follow-up action on arrival:** `driveToPose` runs until interrupted, the same as
 `joystickDriveAtAngle` — it does not finish on its own. Build an "is aligned" check using
@@ -139,9 +138,8 @@ Three rules, in more detail in that file's javadoc:
 1. **Derive from tag poses, never hand-measure field coordinates.** A pose built as an offset from
    `FieldConstants.aprilTagLayout.getTagPose(id)` stays correct if the layout is ever corrected; a
    typed-in coordinate does not.
-2. **Everything is blue-alliance origin — flip once, at the call site.** Same rule `AllianceFlipUtil`
-   already enforces everywhere else in this codebase. Baking a red-alliance mirror into a constant
-   creates a second flip point, which is how a coordinate ends up flipped twice (or not at all).
+2. **Author targets in Center/Red from the red perspective.** Apply the blue alliance's
+   180° rotation once, at the call site, with `AllianceFlipUtil`.
 3. **Return a `Pose2d`, not a `Translation2d`.** `driveToPose` drives heading too — a location that
    doesn't also say which way to face when the robot gets there is half a target.
 

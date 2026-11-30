@@ -9,6 +9,7 @@ package frc.robot.subsystems.vision;
 
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
+import frc.lib.util.FieldConstants;
 import frc.lib.util.LoggedTracer;
 import frc.robot.RobotState;
 import frc.robot.subsystems.vision.io.VisionIO;
@@ -203,10 +204,8 @@ public class Vision implements AutoCloseable {
           rejectionReason = "SingleTagTooFar"; // Far single-tag solves can flip PnP solutions
         } else if (pitch > maxPitchRollRadians || roll > maxPitchRollRadians) {
           rejectionReason = "PitchRollTooLarge"; // Robot is on flat ground — solve is wrong
-        } else if (observation.pose().getX() < 0.0
-            || observation.pose().getX() > aprilTagLayout.getFieldLength()
-            || observation.pose().getY() < 0.0
-            || observation.pose().getY() > aprilTagLayout.getFieldWidth()) {
+        } else if (Math.abs(observation.pose().getX()) > FieldConstants.halfLength
+            || Math.abs(observation.pose().getY()) > FieldConstants.halfWidth) {
           rejectionReason = "OutsideField"; // Must be within the field boundaries
         }
         boolean rejectPose = !rejectionReason.isEmpty();

@@ -28,12 +28,10 @@ import org.wpilib.math.util.Units;
  *       FieldConstants#aprilTagLayout} is the official layout; a scoring location defined as an
  *       offset from a tag pose stays correct if the layout is ever corrected, and a hand-measured
  *       coordinate does not.
- *   <li><b>Everything is blue-alliance origin.</b> Every {@code Pose2d} in this file, and
- *       everywhere else in {@code FieldConstants}, is blue-alliance-relative. Never bake a
- *       red-alliance mirror into a constant. Flip at the call site with {@link
- *       AllianceFlipUtil#apply(Pose2d)} — {@code driveToPose}'s javadoc says exactly this for the
- *       same reason: one flip point is auditable, N flip points is N chances to flip twice or not
- *       at all.
+ *   <li><b>Author poses in Center/Red from the red perspective.</b> Flip for blue at the call site
+ *       with {@link AllianceFlipUtil#apply(Pose2d)} — {@code driveToPose}'s javadoc says exactly
+ *       this for the same reason: one flip point is auditable, N flip points is N chances to flip
+ *       twice or not at all.
  *   <li><b>Return a {@code Pose2d}, not a {@code Translation2d}.</b> {@code
  *       DriveCommands.driveToPose} drives translation AND heading — a location that does not also
  *       say which way the robot should face when it gets there is half a target.
@@ -102,8 +100,8 @@ public class ExampleFieldConstants {
       // without a real layout to point at.
       faces[i] =
           new Pose2d(
-              FieldConstants.fieldLength / 2.0 + Math.cos(Math.toRadians(90.0 * i)),
-              FieldConstants.fieldWidth / 2.0 + Math.sin(Math.toRadians(90.0 * i)),
+              Math.cos(Math.toRadians(90.0 * i)),
+              Math.sin(Math.toRadians(90.0 * i)),
               Rotation2d.fromDegrees(180.0 + 90.0 * i));
     }
     return faces;
@@ -120,7 +118,7 @@ public class ExampleFieldConstants {
    *
    * @param faceIndex Which face, in the same clockwise order {@link #centerFaces} was built in
    * @param side Left or right scoring position on that face
-   * @return The blue-alliance-origin pose to drive to. Flip with {@link AllianceFlipUtil} at the
+   * @return The red-authored Center/Red pose to drive to. Flip with {@link AllianceFlipUtil} at the
    *     call site before handing it to {@code driveToPose} — see the class javadoc.
    */
   public static Pose2d faceScoringPose(int faceIndex, Side side) {
@@ -137,7 +135,7 @@ public class ExampleFieldConstants {
    * {@code joystickDriveAtAngle} to hold, this returns an index used to look up a full pose for
    * {@code driveToPose}. Same idea, one level apart, matching the two commands themselves.
    *
-   * @param robotPose Current robot pose, blue-alliance origin (e.g. {@code
+   * @param robotPose Current robot pose in Center/Red (e.g. {@code
    *     RobotState.getInstance().getEstimatedPose()})
    * @return Index into {@link #centerFaces} / {@link #faceScoringPose}
    */

@@ -64,6 +64,10 @@ Give them a checklist, per path:
 
 ### 4. Wire it (in `BLineAutos`, `RobotContainer`)
 
+BLine's path geometry stays in its blue-origin frame. The builder bridges Drive pose reads
+and resets to Center/Red, and the preview and logged geometry use Center/Red. BLine's red
+flip is distinct from the robot's blue flip for red-authored game targets.
+
 - **Bind events** with `BLineAutos.bind("key", command)` in `RobotContainer`, before any routine
   is built. A bound command must **not** require the drive, and it is not cancelled with the
   routine: give it an end condition and leave the mechanism safe if the path is interrupted.

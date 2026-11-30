@@ -36,6 +36,7 @@ drives anything, these must be revisited:
 | Swerve CAN IDs, encoder offsets, geometry, gains | `generated/TunerConstants.java` | Regenerate with CTRE Tuner X against the real robot |
 | Camera names and `robotToCameraN` transforms | `subsystems/vision/VisionConstants.java` | Identity placeholders — measure on the real robot |
 | AprilTag layout | `frc/lib/util/FieldConstants.java` | Points at the 2026 field (`Fields.FRC_2026_REBUILT_WELDED`); update when WPILib ships the 2027 field |
+| Field coordinate frame at kickoff | `FieldConstants.java`, `autos/BLineAutos.java` | Check the shipped 2027 layout origin and remove the temporary `setOrigin` shift once it is natively Center/Red. Recheck the frames used by BLine-Lib and BLine Web and update the pose bridge accordingly. See [Field coordinates](docs/robot-spec.md#field-coordinates) |
 | Systemcore CAN buses | `Constants.CanIds` | `MECHANISM_BUS_A` / `MECHANISM_BUS_B` are placeholders on `CAN_S0` / `CAN_S1`; decide which devices sit on which bus and record it in `docs/hardware-layout.md` |
 | `TunerConstants` must be a 2027 regeneration | `generated/TunerConstants.java` | Only the imports, `new CANBus("Canivore")` and `withNetwork(kCANBus)` were hand-edited to compile against Phoenix 26.70; the values are still the 2026 robot's. Regenerate with Tuner X 2027 — never hand-edit a value |
 | JVM heap / GC flags | `build.gradle` | The RIO 2 flags were dropped for Systemcore, not carried over — measure loop timing on hardware, then set them (`.claude/rules/04-build.md`) |

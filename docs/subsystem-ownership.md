@@ -46,7 +46,7 @@ generated/TunerConstants.java
 
 - `Drive` calls `RobotState.getInstance().setPoseSupplier()` at construction — the designed wiring point
 - `Vision` calls `drive.addVisionMeasurement()` via a consumer passed at construction
-- `BLineAutos.createBuilder(drive, mirror, preview)` wraps `Drive.getPose`, `getChassisSpeeds` and `runVelocity` in the one `FollowPath.Builder`, created by `RobotContainer`; `Drive` has no path-following code
+- `BLineAutos.createBuilder(drive, mirror, preview)` bridges `Drive.getPose` and `Drive.setPose` between [Center/Red](robot-spec.md#field-coordinates) and BLine’s blue-origin frame and passes robot-relative `getChassisSpeeds` and `runVelocity` to the one `FollowPath.Builder` that `RobotContainer` creates
 - `Drive.periodic()` calls `Robot.batteryLogger.reportCurrentUsage()` per module
 
 **High-risk files:** all of them. Drive changes are Level 3+ (see
@@ -145,7 +145,7 @@ they belong to a subsystem, in which case they go in that subsystem's package.
 ```
 frc/lib/util/
 ├── Field and alliance
-│   ├── AllianceFlipUtil.java        alliance mirroring, cached per loop
+│   ├── AllianceFlipUtil.java        red-home alliance rotation for blue, alliance cached per loop
 │   ├── FieldConstants.java          ← game-specific; extend each season
 │   ├── GeomUtil.java                Pose/Transform/Twist conversions
 │   └── PointInPolygon.java          zone containment

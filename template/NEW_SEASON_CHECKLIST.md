@@ -25,6 +25,14 @@ they're listed so you know they're handled, not so you redo them.
 
 ## Kickoff Week — Game Modeling
 
+- [ ] When the 2027 field ships, check the native WPILib origin before updating `FieldConstants`.
+      Remove its temporary `setOrigin` shift if the 2027 layout is already Center/Red. Recheck
+      BLine-Lib and BLine Web's frames and dimensions, then verify the pose bridge and preview
+      for both alliances before the first deploy.
+- [ ] When BLine releases more 2027 support (e.g. a Center/Red field), decide whether to keep
+      authoring blue-left or move to red-left; see `docs/autos.md` ("TODO (when BLine releases
+      more 2027 support)")
+
 - [ ] Add 2027 field geometry to `frc/lib/util/FieldConstants.java` (scoring elements, zones, lines)
 - [ ] Add scoring targets and any zone classification to `RobotState`
 - [ ] Fill in `Constants.CanIds` as devices are assigned — one constants file, no `HardwareConstants`

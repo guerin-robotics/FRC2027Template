@@ -12,32 +12,26 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.math.geometry.*;
 
+/** Rotates red-authored Center/Red field coordinates by 180 degrees for blue. */
 public class AllianceFlipUtil {
 
-  /**
-   * Cached result of {@link #shouldFlip()}. Updated once per robot loop via {@link #refresh()} so
-   * that the dozens of alliance checks each cycle don't each create an {@code Optional} from {@code
-   * DriverStation.getAlliance()}.
-   */
-  private static boolean cachedShouldFlip = false;
+  /** Alliance snapshot for this loop. Null means unknown or HAL disabled. */
+  private static Alliance cachedAlliance;
 
   /**
    * Call once at the top of {@code robotPeriodic()} to snapshot the current alliance. Every
    * subsequent {@link #shouldFlip()} call in the same loop returns the cached value for free.
    */
   public static void refresh() {
-    cachedShouldFlip =
-        !Constants.disableHAL
-            && MatchState.getAlliance().isPresent()
-            && MatchState.getAlliance().get() == Alliance.RED;
+    cachedAlliance = Constants.disableHAL ? null : MatchState.getAlliance().orElse(null);
   }
 
   public static double applyX(double x) {
-    return shouldFlip() ? FieldConstants.fieldLength - x : x;
+    return shouldFlip() ? -x : x;
   }
 
   public static double applyY(double y) {
-    return shouldFlip() ? FieldConstants.fieldWidth - y : y;
+    return shouldFlip() ? -y : y;
   }
 
   public static Translation2d apply(Translation2d translation) {
@@ -64,10 +58,18 @@ public class AllianceFlipUtil {
   }
 
   public static Pose3d apply(Pose3d pose) {
-    return new Pose3d(apply(pose.getTranslation()), apply(pose.getRotation()));
+    return shouldFlip()
+        ? new Pose3d(apply(pose.getTranslation()), apply(pose.getRotation()))
+        : pose;
   }
 
+  /** Returns true for blue. Red and an unknown alliance use the authored coordinates. */
   public static boolean shouldFlip() {
-    return cachedShouldFlip;
+    return cachedAlliance == Alliance.BLUE;
+  }
+
+  /** Returns true for red, which is the alliance that flips BLine paths. */
+  public static boolean isRedAlliance() {
+    return cachedAlliance == Alliance.RED;
   }
 }

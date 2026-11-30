@@ -22,8 +22,8 @@ import org.wpilib.math.geometry.Translation2d;
  * boolean inZone = PointInPolygon.contains(robotPose.getTranslation(), SCORING_ZONE);
  * </pre>
  *
- * <p>Define zones from the blue-alliance perspective and mirror the robot's position with {@link
- * AllianceFlipUtil} before testing, rather than defining each zone twice.
+ * <p>Define zones in Center/Red from the red alliance perspective and mirror the robot's position
+ * with {@link AllianceFlipUtil} before testing, rather than defining each zone twice.
  */
 public class PointInPolygon {
 

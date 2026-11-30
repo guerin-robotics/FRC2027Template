@@ -90,7 +90,7 @@ Not a version bump. In rough order of blast radius:
 | **Commands V2 → V3** | 15 files import `wpilibj2.command` (14 in `src/main`, 1 in `src/test`), plus 6 in the `template/` scaffolds — each mechanism subsystem and its `*Commands` class. See [the two-step plan](#commands-do-it-in-two-steps) below |
 | **SmartDashboard and `SendableChooser` removed** (alpha-7) | Replaced by the **Telemetry** and **Tunables** APIs; the chooser equivalent is `org.wpilib.tunable.Selectable`. Touches `Robot.java` (pre-match checklist string), `FaultMonitor` (`Robot OK`, `Active Faults`), the scaffold visualizers `ExampleArmVisualizer` and `ExampleLiftVisualizer` (`putData`), and the auto chooser — see [Auto selection](#auto-selection-opmodes-or-a-selectable) |
 | **`Alert` moved to wpiutil** (alpha-7) | `org.wpilib.util.Alert`. Seven files import `edu.wpi.first.wpilibj.Alert`: `Drive`, `Module`, `Vision`, `BatteryLogger`, `CANBusMonitor`, `LoopTimeMonitor`, `PhoenixSignalLogger`. Import change only, as far as the alpha shows |
-| **Integer timestamps are nanoseconds** (alpha-7) | Anything reading a raw `long` timestamp — `RobotController.getFPGATime()` in tests, odometry timestamps in `PhoenixOdometryThread`. NetworkTables and `.wpilog` files stay in microseconds, so replay of 2026 logs is unaffected. Audit every raw-timestamp arithmetic site; a factor of 1000 here compiles and runs |
+| **Integer timestamps are nanoseconds** (alpha-7) | Anything reading a raw `long` timestamp — `RobotController.getFPGATime()` in tests, odometry timestamps in `PhoenixOdometryThread`. NetworkTables and `.wpilog` timestamps stay in microseconds. Before replaying a 2026 log, check the [recording’s field frame](../.agent/skills/replay-testing.md#comparing-logs-in-advantagescope). Audit raw-timestamp arithmetic because a factor of 1000 here compiles and runs |
 | **Gamepad face buttons renamed, default deadband added** (alpha-7) | `Triggers.java` only — which is the point of `Triggers.java`. The new default deadband **stacks** with `DriveCommands`' radial deadband; see `Triggers`' comment on why per-axis deadbanding reshapes the response, and turn the default off rather than double-deadbanding |
 | **AprilTag and CameraServer are vendordeps; `AprilTagFields` folded into `Fields`** (alpha-7) | `FieldConstants.aprilTagLayout` load path changes; add the AprilTag vendordep. PhotonVision depends on it too |
 | **All WPILib CAN device classes take a `CANPort` enum** (alpha-7) | We use no WPILib CAN classes directly, so this is a note for anything added before the port |
@@ -258,6 +258,11 @@ Done on `feature/2027-v3`:
       pose estimator against that `Field` type.
 
 ---
+
+- [ ] When the 2027 field ships, check the native WPILib origin before updating `FieldConstants`.
+      Remove its temporary `setOrigin` shift if the 2027 layout is already Center/Red. Recheck
+      BLine-Lib and BLine Web's frames and dimensions, then verify the pose bridge and preview
+      for both alliances before the first deploy.
 
 ## Sources
 

@@ -15,7 +15,9 @@ been run on the real robot, vision output is wrong.
 - Changing a transform is a **High risk** change (it moves vision-fused pose, which drives auto and
   alignment). Propose; the user confirms. Do not touch the filter thresholds in `VisionConstants` —
   they are geometry-independent and were tuned on real 2026 logs.
-- Never edit the AprilTag layout here. `FieldConstants.aprilTagLayout` is the single source.
+- Never edit the AprilTag layout here. `FieldConstants.aprilTagLayout` supplies Center/Red poses. Express the measured field pose
+  in the same frame and set AdvantageScope to Center/Red (Systemcore). See `docs/robot-spec.md`,
+  “Field coordinates”.
 - Camera count must match the `VisionIO` instances in `RobotContainer` for all three modes.
 
 ## Step 1 — Establish what is being calibrated

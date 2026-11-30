@@ -3,6 +3,7 @@ package frc.robot.autos;
 import bline.commands.FollowPath;
 import bline.following.DriveType;
 import bline.path.Path;
+import frc.lib.util.FieldConstants;
 import frc.robot.subsystems.drive.Drive;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -16,6 +17,9 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * BLine autos: polyline paths drawn in BLine Web, exported to {@code src/main/deploy/autos/}, and
@@ -44,6 +48,20 @@ public final class BLineAutos {
   private static final double ROTATION_KP = 1.0;
   private static final double CROSS_TRACK_KP = 0.2;
 
+  // TODO(2027 field): Recheck both BLine-Lib and BLine Web's frames at kickoff. Keep this
+  // conversion only while their frame differs from the robot's Center/Red frame.
+  /** Converts a pose in either direction between BLine's blue origin and Center/Red. */
+  static Pose2d convertFieldFrame(Pose2d pose) {
+    return new Pose2d(
+        convertFieldFrame(pose.getTranslation()), pose.getRotation().plus(Rotation2d.PI));
+  }
+
+  /** Converts a translation in either direction between the same two frames. */
+  static Translation2d convertFieldFrame(Translation2d position) {
+    return new Translation2d(
+        FieldConstants.halfLength - position.getX(), FieldConstants.halfWidth - position.getY());
+  }
+
   /** Every event key bound so far, for {@code RobotContainerSmokeTest}. */
   private static final Set<String> boundEvents = new LinkedHashSet<>();
 
@@ -62,9 +80,8 @@ public final class BLineAutos {
    * <p>The builder holds its PID objects and must not run two path commands at once. Autos run one
    * path at a time, so one builder is enough.
    *
-   * <p>Pose reset is deliberately not set here. Reset odometry on the first path of a routine only:
-   * {@code builder.withPoseReset(drive::setPose).build(first)}, then {@code
-   * builder.withPoseReset(ignored -> {})} for the rest.
+   * <p>The pose callbacks convert between Center/Red and BLine's blue-origin frame. Use {@link
+   * #followFirst} to enable the reset on the first path and {@link #follow} for later paths.
    */
   public static FollowPath.Builder createBuilder(
       Drive drive, BooleanSupplier mirror, AutoPreview preview) {
@@ -78,16 +95,22 @@ public final class BLineAutos {
     // Preview widget. Set here and nowhere else, so construction order cannot lose one.
     FollowPath.setPoseLoggingConsumer(
         value -> {
-          Logger.recordOutput(value.getFirst(), value.getSecond());
+          Pose2d pose = convertFieldFrame(value.getSecond());
+          Logger.recordOutput(value.getFirst(), pose);
           if (value.getFirst().equals("FollowPath/closestPoint")) {
-            preview.showClosestPoint(value.getSecond());
+            preview.showClosestPoint(pose);
           }
         });
     FollowPath.setTranslationListLoggingConsumer(
         value -> {
-          Logger.recordOutput(value.getFirst(), value.getSecond());
+          Translation2d[] blineTranslations = value.getSecond();
+          Translation2d[] translations = new Translation2d[blineTranslations.length];
+          for (int i = 0; i < translations.length; i++) {
+            translations[i] = convertFieldFrame(blineTranslations[i]);
+          }
+          Logger.recordOutput(value.getFirst(), translations);
           if (value.getFirst().equals("FollowPath/pathTranslations")) {
-            preview.showActivePath(value.getSecond());
+            preview.showActivePath(translations);
           }
         });
 
@@ -97,8 +120,8 @@ public final class BLineAutos {
     return new FollowPath.Builder(
             DriveType.SWERVE,
             drive,
-            drive::getPose,
-            drive::setPose,
+            () -> convertFieldFrame(drive.getPose()),
+            pose -> drive.setPose(convertFieldFrame(pose)),
             drive::getChassisSpeeds,
             drive::runVelocity,
             new PIDController(TRANSLATION_KP, 0.0, 0.0),

@@ -71,9 +71,17 @@ add(routines, "Two Piece", () -> twoPiece(builder),
     "left-to-first", "first-to-score");
 ```
 
-Paths are flipped for red by BLine-Lib (`withDefaultShouldFlip`); author them blue-origin. The
-follower logs its internals under `FollowPath/` (remaining distance, controller outputs,
-cross-track error, `pathTranslations` for the active path).
+Author paths in BLine Web's blue-origin frame. BLine-Lib flips for red
+(`withDefaultShouldFlip`). At the builder's pose callbacks, `BLineAutos` converts
+the Drive pose to blue-origin and the path-start reset to
+[Center/Red](robot-spec.md#field-coordinates). Speeds are robot-relative in both APIs.
+At kickoff, recheck the frames in BLine Web and BLine-Lib before changing the bridge.
+
+**TODO (when BLine releases more 2027 support):** decide whether to author **red-left** and flip
+for blue. We deliberately keep blue-left for now: BLine Web and BLine-Lib are blue-origin and flip
+for red, so red-left authoring would mean inverting BLine's flip and re-exporting every path. A
+rotational flip keeps "left" from the driver's view, so Left/Right OpModes behave the same either
+way. Revisit only if BLine adds a Center/Red field or a red-origin authoring mode.
 
 ### Left and right from one blue-left path
 
@@ -85,7 +93,8 @@ Draw every auto **blue-left only**. Two things happen when the auto starts:
   path across the field centerline for Right. Flip is applied first, then mirror; they commute, so
   all four combinations (blue/red x left/right) come from the one path.
 
-The pose reset uses the same transform, so the robot's start pose follows both choices.
+BLine applies both choices before the pose-reset callback converts the start pose into Center/Red.
+The preview also uses BLine's red flip before converting, so it follows the same choices.
 
 Before trusting a mirrored path, check: a side-mounted intake or shooter faces the wrong way when
 mirrored (use separate authored paths if the mechanism is not symmetric); the field is symmetric
@@ -97,15 +106,17 @@ the planned and live pose.
 
 BLine publishes through four process-wide consumers (double, boolean, pose, translation list), all
 no-ops until set. `BLineAutos.createBuilder` sets all four, once, to `Logger.recordOutput` — so
-everything lands under `RealOutputs/FollowPath/` in AdvantageKit. The two geometry keys also feed the
-Auto Preview widget. Plot `remainingPathDistanceMeters`, the `*TranslationControllerOutput` keys,
+everything lands under `RealOutputs/FollowPath/` in AdvantageKit. Pose and translation outputs
+are converted to Center/Red. `closestPoint` and `pathTranslations` also feed Auto Preview. Scalar
+headings such as `targetRotationDeg` and `currentRotationTargetInitRad` follow BLine’s frame.
+Plot `remainingPathDistanceMeters`, the `*TranslationControllerOutput` keys,
 `crossTrackError` and `pathTranslations` / `robotTranslations` when tuning. Nothing is logged until a
 path runs. About 45 keys publish per loop while one does, so watch `LoopTiming/` on the first run.
 
 ### Auto preview and start-pose check
 
 `autos/AutoPreview` draws the selected routine's paths on the "Auto Preview" widget while disabled,
-flipped and mirrored the way they will run, and logs `Auto/StartCheck/DistanceInches`,
+flipped and mirrored the way they will run, converts them to Center/Red, and logs `Auto/StartCheck/DistanceInches`,
 `RotationDiffDegrees`, `PositionOK` and `RotationOK` (tolerances `Constants.Thresholds.START_POSE_*`,
 6 in and 5°). During auto it shows the active leg and the closest point on it. It reloads when the
 auto, the alliance or the side changes — the alliance often arrives from the FMS after the auto is
