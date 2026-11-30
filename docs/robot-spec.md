@@ -340,7 +340,7 @@ per robot function. State triggers go here as `LoggedTrigger` fields.
 
 | Accessor | Button | Bound to |
 |---|---|---|
-| `resetGyro()` | flight stick 2 | re-zero heading while disabled, or acquire Drive before resetting while enabled |
+| `resetGyro()` | flight stick 2 | reset heading for a known alliance, acquiring Drive if enabled. With an unknown alliance, skip and warn. |
 | `lockHeading()` | flight stick 3 | `joystickDriveAtAngle` at 0° |
 | `stopWithX()` | flight stick 4 | `stopWithX` |
 

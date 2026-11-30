@@ -51,7 +51,7 @@ Flight stick, port 0.
 | Stick forward/back | Drive forward/back (field-relative) | Robot coasts to stop |
 | Stick left/right | Drive left/right (field-relative) | Robot coasts to stop |
 | Twist | Rotate | — |
-| Button 2 | Reset field heading: face the opposing wall first (0° red, 180° blue) | — |
+| Button 2 | Reset field heading after the alliance is known. Face the opposing wall first (0° red, 180° blue). | — |
 | Button 3 (hold) | Hold field heading at 0° (toward blue) while still driving | Returns to normal drive |
 | Button 4 (hold) | X the wheels — resists being pushed | Wheels return to normal on next move |
 
@@ -87,7 +87,9 @@ auto-compress behaviors that triggered off a single button press.
 - Field-relative drive is relative to **your alliance wall**. `AllianceFlipUtil` handles
   the blue-alliance 180° driver-perspective rotation in [Center/Red](robot-spec.md#field-coordinates). If the robot drives backward from what the driver expects, check
   the alliance color in the driver station before touching code.
-- Resetting the gyro only changes heading, not position. Vision corrects position.
+- Resetting the gyro preserves position. If the alliance is unknown, Button 2 leaves the heading
+  alone and raises a warning. Press it again once the Driver Station shows an alliance.
+- Button 3 holds absolute 0° toward blue. After a blue-alliance reset to 180°, it commands a half-turn.
 - If a mechanism stops responding mid-match, check whether a command with a timeout has
   already expired — the robot is designed to give up rather than hang.
 

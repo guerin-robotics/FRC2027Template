@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bline.commands.FollowPath;
 import bline.path.Path;
+import frc.lib.util.AllianceFlipUtil;
 import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
 import frc.robot.commands.DriveCommands;
@@ -33,6 +34,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -208,7 +210,9 @@ class RobotContainerSmokeTest {
     Command owner = drive.run(co -> co.park()).named("Test_Drive_Owner");
     Scheduler scheduler = Scheduler.getDefault();
     Pose2d startingPose = new Pose2d(1.0, 2.0, Rotation2d.fromDegrees(40.0));
+    var originalStation = DriverStationSim.getAllianceStationId();
     try {
+      setAlliance(AllianceStationID.RED_1);
       drive.setPose(startingPose);
       scheduler.schedule(reset);
       scheduler.run();
@@ -222,17 +226,30 @@ class RobotContainerSmokeTest {
       scheduler.run();
       assertTrue(scheduler.isScheduledOrRunning(owner));
 
+      setAlliance(AllianceStationID.UNKNOWN);
+      scheduler.schedule(reset);
+      scheduler.run();
+      assertTrue(scheduler.isScheduledOrRunning(owner));
+      assertEquals(startingPose, drive.getPose());
+
+      setAlliance(AllianceStationID.BLUE_1);
       scheduler.schedule(reset);
       scheduler.run();
       assertFalse(scheduler.isScheduledOrRunning(owner));
       assertEquals(startingPose.getTranslation(), drive.getPose().getTranslation());
-      assertEquals(0.0, drive.getPose().getRotation().getDegrees(), 1e-9);
+      assertEquals(Rotation2d.PI, drive.getPose().getRotation());
     } finally {
       scheduler.cancelAll();
       DriverStationSim.setEnabled(false);
-      DriverStationSim.notifyNewData();
+      setAlliance(originalStation);
       drive.setPose(Pose2d.ZERO);
     }
+  }
+
+  private static void setAlliance(AllianceStationID station) {
+    DriverStationSim.setAllianceStationId(station);
+    DriverStationSim.notifyNewData();
+    AllianceFlipUtil.refresh();
   }
 
   @Test

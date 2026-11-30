@@ -72,4 +72,9 @@ public class AllianceFlipUtil {
   public static boolean isRedAlliance() {
     return cachedAlliance == Alliance.RED;
   }
+
+  /** Returns whether this loop has a Driver Station alliance. */
+  public static boolean hasAlliance() {
+    return cachedAlliance != null;
+  }
 }
