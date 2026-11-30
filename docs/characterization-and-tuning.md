@@ -256,13 +256,17 @@ minutes here — it is the cheapest bug you will ever find.
 
 1. Record the starting `Odometry/Robot` translation in AdvantageScope using Center/Red.
 2. Drive straight to the mark, stop, and record the ending translation.
-3. The distance between the two translations should be 5.00 m ± 5 cm (1%).
+3. Subtract the starting translation from the ending translation to get signed
+   `(Δx, Δy)`. Compare that vector to 5.00 m times the measured field direction from the
+   start line to the mark, expressed in Center/Red. The difference between the vectors should
+   be within 5 cm (1%).
 
 | Result | Points at |
 |---|---|
 | Consistently long or short by a fixed % | Wheel radius, or `kDriveGearRatio` |
 | Error grows with distance | Same — confirm on a 10 m run to separate it from noise |
-| Distance right but heading drifts | Pigeon mount calibration |
+| Distance right but displacement points the wrong way | Field frame, axis signs, or heading reference |
+| Heading drifts during the run | Pigeon mount calibration |
 
 **Box test.** Drive a 2 m square back to the start *without rotating* (pure translation,
 field-relative).
