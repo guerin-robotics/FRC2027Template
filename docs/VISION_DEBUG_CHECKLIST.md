@@ -55,7 +55,8 @@ For each camera in the PhotonVision UI:
 - [ ] **Driver mode is OFF** (driver mode disables target processing entirely).
 - [ ] **3D mode / solvePnP enabled** so pose data is published.
 - [ ] **Multi-tag enabled** (code prefers the coprocessor multi-tag solve and falls back to lowest-ambiguity single-tag).
-- [ ] Field layout on the Pi matches `FieldConstants.aprilTagLayout` in code (welded vs AndyMark — switch both together).
+- [ ] On the Pi, use the same native field layout and venue variant as `FieldConstants`. The robot
+      estimator applies the Center/Red origin shift to the Pi’s multi-tag solve.
 - [ ] Camera is **calibrated** at the resolution the pipeline uses (uncalibrated = no 3D pose).
 
 ## 4. Exposure / FPS / resolution checks
@@ -123,7 +124,7 @@ Key log fields (`Vision/Camera0..3`, plus summary):
 ## 9. Static AprilTag test
 
 1. Place the robot at a measured field position facing a tag (e.g., bumpers against a known line).
-2. Compare `RobotState/EstimatedPose` to the tape-measured position.
+2. Express the tape-measured position in [Center/Red](robot-spec.md#field-coordinates) and compare it to `RobotState/EstimatedPose`. Set the AdvantageScope field origin to Center/Red (Systemcore).
 3. Accept: within ~5 cm and ~2° at 2–3 m from the tag.
 4. Repeat per camera (cover the others) to isolate a bad transform — a consistent offset on one camera means its `robotToCamera` is wrong.
 
@@ -167,7 +168,7 @@ Full disable: in `RobotContainer`, replace its `new VisionIOPhotonVision(...)` w
 ## 15. Pre-competition vision checklist
 
 - [ ] PhotonVision version matches vendordep on all cameras.
-- [ ] Field layout on Pi matches `FieldConstants.aprilTagLayout` (verify the venue is welded, not AndyMark — switch both code and Pi together if needed).
+- [ ] Confirm the Pi and robot use the same native field layout and venue variant.
 - [ ] All 4 camera names match code.
 - [ ] All cameras calibrated at competition resolution.
 - [ ] Exposure/brightness tuned on the actual field during calibration time.

@@ -236,7 +236,8 @@ AdvantageKit's `LoggedOpModeRobot` and `frc.robot.opmodes.OpModes` registers:
 
 - **Teleoperated `Drive`** — the only teleop OpMode; bindings are global.
 - **Autonomous** — one OpMode per BLine routine per side, `"<routine> (Left)"` and `"<routine>
-  (Right)"`. Paths are authored blue-left; the Right OpMode mirrors them. Each OpMode builds its
+  (Right)"`. Author paths blue-left in BLine Web. BLine flips for red and the Right OpMode mirrors
+  them. The builder bridges these paths to the robot’s Center/Red poses. Each OpMode builds its
   routine when it starts, so only the selected routine loads.
 - **Utility** — characterization and SysId routines. Tuning and demo behavior is reachable only here,
   never from Teleoperated or Autonomous.

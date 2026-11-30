@@ -137,7 +137,10 @@ was holding while ordinary driving looked fine (`docs/drive-controller-mode.md`)
 **Rule:** Never call `MatchState.getAlliance()` (2027's `DriverStation.getAlliance()`) in a hot
 path (any method called more than once per match).
 
-Use `AllianceFlipUtil.shouldFlip()`, which caches the result once per loop.
+Use `AllianceFlipUtil.shouldFlip()` for red-authored robot targets and driver-relative input.
+The robot uses [Center/Red](../../docs/robot-spec.md#field-coordinates) with red as home and
+a 180° rotation about midfield for blue. The BLine preview uses the cached
+`AllianceFlipUtil.isRedAlliance()` because BLine's blue-origin paths flip for red.
 `Robot.robotPeriodic()` calls `AllianceFlipUtil.refresh()` before the scheduler runs —
 do not remove that call.
 
@@ -156,7 +159,9 @@ Autos are BLine paths, followed by BLine-Lib's V3 `FollowPath` (`bline.commands.
 and fed by exactly these `Drive` methods: `getPose`, `setPose` (the pose-reset callback),
 `getChassisSpeeds` (robot-relative, measured) and `runVelocity` (robot-relative, commanded). `Drive`
 is the `Mechanism` the path requires. `Drive` holds no path-following code and no BLine import. The
-follower gains are named constants at the top of `BLineAutos`.
+follower gains are named constants at the top of `BLineAutos`. Convert pose read/reset
+callbacks at the builder boundary and convert BLine geometry logs and preview paths to
+Center/Red. The velocity callbacks both use robot-relative speeds.
 
 **Rule:** There is exactly one `FollowPath.Builder`, created by `BLineAutos.createBuilder(drive,
 mirror, preview)` in `RobotContainer`. `mirror` is the supplier for the Left/Right side, and
@@ -179,7 +184,7 @@ command sharing that requirement interrupts the path mid-run. When an event comm
 requirement with a later step of the same routine, structure the routine so the event command is
 not canceled with a group (see `03-commands.md`).
 
-**Rule:** Autos are authored blue-left only. The Driver Station alliance flips them
+**Rule:** Autos are authored blue-left only in BLine Web. BLine flips for the red alliance
 (`withDefaultShouldFlip`) and the Right OpMode mirrors them (`withShouldMirror`); neither is
 reimplemented in code. Never also call `Path.flip()` or `mirror()` on a path you hand to the
 builder, or it transforms twice.
@@ -190,7 +195,7 @@ physical progress, not a clock, so a blocked robot never finishes a path on its 
 **Rule:** Reset odometry from the first path of a routine only, with
 `BLineAutos.followFirst(builder, path)`, and use `follow` for every later path. Resetting from a
 later path teleports the pose estimate mid-auto. Do not call `drive.setPose(path.getStartPose())`
-yourself: it skips the alliance flip BLine applies.
+yourself: the raw pose is in BLine’s blue-origin frame and has yet to receive the BLine flip and mirror.
 
 **Rule:** Each routine is registered as an **Autonomous OpMode** (per side) by `frc.robot.opmodes
 .OpModes`, from the map `BLineAutos.all(...)` returns. The supplier builds the routine when the

@@ -175,6 +175,26 @@ plus a `GyroIO`. `PhoenixOdometryThread` samples drive position, steer position,
 yaw at 250 Hz on CAN FD (100 Hz otherwise) into timestamped queues. `Drive.periodic()`
 drains those queues under `odometryLock` and feeds `poseEstimator.updateWithTime()`.
 
+### Field coordinates
+
+Robot field poses and game geometry use AdvantageScope **Center/Red (Systemcore)**. The
+origin is at midfield, +X points from the red wall toward blue, +Y points left as seen
+from the red wall, and heading increases counterclockwise. Red is the home alliance.
+Author targets from the red perspective and call `AllianceFlipUtil.apply` for blue:
+`(x, y, heading) → (−x, −y, heading + π)`. Field bounds are ±half the field length and
+width. Drive includes its existing off-field alert margin.
+
+The installed WPILib 2027 alpha-8 `Field` documentation still specifies the blue-wall-right
+origin. `FieldConstants` shifts the supplied layout with `setOrigin`. In both directions
+between the supplied blue-origin frame and Center/Red, the transform is
+`(L/2 − x, W/2 − y, heading + π)` using the official layout dimensions. Review the
+shift when the 2027 layout ships and remove it if the native layout is already Center/Red.
+
+BLine Web and BLine-Lib currently use the blue-origin frame. The builder converts the
+Drive pose into BLine's frame and converts path-start resets and geometry logs back to
+Center/Red. The preview converts its path and start pose after BLine's flip and mirror.
+Robot-relative speeds pass through directly. See [BLine autos](autos.md).
+
 **Pose estimation.** One `SwerveDrivePoseEstimator`, owned by `Drive`. Vision enters via
 `addVisionMeasurement()`. `RobotState` reads it through `poseSupplier`, set in the `Drive`
 constructor. If the gyro disconnects, heading falls back to integrating module deltas via
@@ -187,8 +207,8 @@ constructor. If the gyro disconnects, heading falls back to integrating module d
 from `deploy/autos/config.json`: the 2026 PathPlanner constraints (4.0 m/s, 450 deg/s,
 1020 deg/s²) except acceleration, raised from PathPlanner's 5.75 to 8.0 m/s² as an experiment,
 with BLine's default 0.03 m / 2° end tolerance and 0.45 m handoff; re-measure for
-2027) and per-path constraints. Paths are authored blue-left; the Driver
-Station alliance flips them and the Right autonomous OpMode mirrors them. `AutoPreview`
+2027) and per-path constraints. Paths are authored blue-left in BLine Web. BLine flips for
+red, and the Right autonomous OpMode mirrors them. `AutoPreview`
 draws the selected routine and checks the start pose in `AutoOpMode.disabledPeriodic()`. BLine
 follows physical progress, so every path command carries `Constants.Waits.PATH_TIMEOUT_SECONDS`
 (3.0 s placeholder). There is no pathfinding: BLine has none, and `driveToPose` is straight-line
@@ -271,7 +291,7 @@ filters them, computes standard deviations, and hands survivors to the consumer 
 | `TagsTooFar` | average tag distance > `maxDistanceMeters` (8.0) |
 | `SingleTagTooFar` | single-tag and distance > `maxSingleTagDistanceMeters` (4.0) |
 | `PitchRollTooLarge` | pitch or roll > 25° |
-| `OutsideField` | pose outside the AprilTag layout bounds |
+| `OutsideField` | absolute X or Y exceeds the field half-length or half-width |
 
 **Standard deviations.** Base × distance² / tagCount, then ×2 for single-tag, then the
 per-camera factor. MegaTag2 observations halve linear std dev and set angular to infinity.
@@ -359,7 +379,7 @@ No game logic here. Ever.
 
 | Class | Purpose |
 |---|---|
-| `AllianceFlipUtil` | Alliance mirroring; `refresh()` once per loop, `shouldFlip()` reads the cache |
+| `AllianceFlipUtil` | Rotates red-authored targets 180° for blue. `refresh()` snapshots the alliance once per loop |
 | `FieldConstants` | Field dimensions + AprilTag layout; gains game geometry each season |
 | `BatteryLogger` | Per-subsystem current accounting for brownout analysis |
 | `PhoenixUtil` | `tryUntilOk` retries CTRE configuration up to the attempt limit and returns whether the write was confirmed |

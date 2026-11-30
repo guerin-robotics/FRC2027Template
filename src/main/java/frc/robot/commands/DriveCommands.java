@@ -297,9 +297,8 @@ public class DriveCommands {
    * make that easy to verify against a match log.
    *
    * @param drive Drive subsystem
-   * @param targetPoseSupplier Field-relative goal pose, blue-alliance origin. Read every loop, so a
-   *     moving target is fine. Not alliance-flipped here — flip it with {@code AllianceFlipUtil} at
-   *     the call site if the target should mirror by alliance.
+   * @param targetPoseSupplier Absolute Center/Red goal pose, read each loop. Apply {@code
+   *     AllianceFlipUtil} in the supplier for red-authored targets that should rotate for blue.
    */
   public static Command driveToPose(Drive drive, Supplier<Pose2d> targetPoseSupplier) {
     return drive
@@ -371,9 +370,7 @@ public class DriveCommands {
                 Logger.recordOutput(
                     "AutoAim/DriveToPose/AngleErrorRad", angleController.getPositionError());
 
-                // toTarget is already expressed in the absolute field frame (blue-alliance
-                // origin), so this only needs the actual robot heading to become robot-relative —
-                // unlike joystickDrive, there is no driver-perspective input here to alliance-flip.
+                // Convert the absolute Center/Red velocity using the actual robot heading.
                 drive.runVelocity(
                     new ChassisVelocities(velocity.getX(), velocity.getY(), omega)
                         .toRobotRelative(current.getRotation()));
@@ -406,10 +403,17 @@ public class DriveCommands {
         .named("Drive_StopWithX");
   }
 
-  /** Resets heading while preserving translation and the enabled Drive requirement. */
+  /**
+   * Resets heading to "facing downfield" for the current alliance, preserving translation and the
+   * enabled Drive requirement. Downfield is 0 degrees (+X) for red and 180 degrees for blue in the
+   * Center/Red frame, so the driver resets while facing the opposing wall.
+   */
   public static Command resetGyro(Drive drive) {
     Runnable reset =
-        () -> drive.setPose(new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO));
+        () ->
+            drive.setPose(
+                new Pose2d(
+                    drive.getPose().getTranslation(), AllianceFlipUtil.apply(Rotation2d.ZERO)));
     Command enabledReset = drive.run(co -> reset.run()).named("Drive_ResetGyroEnabled");
     return Command.noRequirements(
             co -> {

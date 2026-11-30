@@ -271,7 +271,7 @@ public class RobotContainer {
   public void updateAutoPreview(List<String> pathNames, boolean mirror) {
     autoPreview.update(
         pathNames,
-        AllianceFlipUtil.shouldFlip(),
+        AllianceFlipUtil.isRedAlliance(), // BLine flips for red in its blue-origin frame.
         mirror,
         RobotState.getInstance().getEstimatedPose());
   }

@@ -10,6 +10,7 @@ package frc.robot.subsystems.vision;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import frc.lib.util.FieldConstants;
 import frc.robot.RobotState;
 import frc.robot.TestLogging;
 import frc.robot.subsystems.drive.Drive;
@@ -183,16 +184,20 @@ class VisionFilterTest {
   }
 
   @Test
-  void rejectsPosesBeyondTheFarEndOfTheField() {
-    Pose3d offField =
-        translated(GOOD_POSE, VisionConstants.aprilTagLayout.getFieldLength(), 0.0, 0.0);
-    assertRejected(observation(offField, 0.0, 2, 2.0));
+  void acceptsNegativeCoordinatesInsideTheField() {
+    assertAccepted(observation(new Pose3d(-4.0, -3.0, 0.0, Rotation3d.ZERO), 0.0, 2, 2.0));
   }
 
   @Test
-  void rejectsPosesWithNegativeCoordinates() {
-    Pose3d offField = translated(GOOD_POSE, -GOOD_POSE.getX() - 1.0, 0.0, 0.0);
-    assertRejected(observation(offField, 0.0, 2, 2.0));
+  void rejectsPosesOutsideEachFieldEdge() {
+    double xOutside = FieldConstants.halfLength + 0.1;
+    double yOutside = FieldConstants.halfWidth + 0.1;
+    for (double sign : new double[] {-1.0, 1.0}) {
+      assertRejected(
+          observation(new Pose3d(sign * xOutside, 0.0, 0.0, Rotation3d.ZERO), 0.0, 2, 2.0));
+      assertRejected(
+          observation(new Pose3d(0.0, sign * yOutside, 0.0, Rotation3d.ZERO), 0.0, 2, 2.0));
+    }
   }
 
   @Test

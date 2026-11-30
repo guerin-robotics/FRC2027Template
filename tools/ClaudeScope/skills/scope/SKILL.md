@@ -139,6 +139,8 @@ MSYS_NO_PATHCONV=1 ClaudeScope find-bool /RealOutputs/Robot/DSAttached true --se
 
 ## AdvantageKit Log Notes
 
+- Field poses from this template use Center/Red (Systemcore) after the frame migration. Check
+  the recording's source revision before comparing with legacy blue-origin logs.
 - Fields follow the pattern `/RealOutputs/<Subsystem>/<Field>` and `/RobotState/<Field>`
 - Struct fields (e.g. `SwerveModuleState`) are logged as `structschema` type (raw bytes); decode manually
 - Use `info` to discover all field names before querying

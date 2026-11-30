@@ -261,10 +261,10 @@ public class Drive implements Mechanism {
     // ---- Pose sanity ----
     Pose2d estimate = getPose();
     boolean offField =
-        estimate.getX() < -OFF_FIELD_MARGIN_METERS
-            || estimate.getX() > FieldConstants.fieldLength + OFF_FIELD_MARGIN_METERS
-            || estimate.getY() < -OFF_FIELD_MARGIN_METERS
-            || estimate.getY() > FieldConstants.fieldWidth + OFF_FIELD_MARGIN_METERS;
+        estimate.getX() < -FieldConstants.halfLength - OFF_FIELD_MARGIN_METERS
+            || estimate.getX() > FieldConstants.halfLength + OFF_FIELD_MARGIN_METERS
+            || estimate.getY() < -FieldConstants.halfWidth - OFF_FIELD_MARGIN_METERS
+            || estimate.getY() > FieldConstants.halfWidth + OFF_FIELD_MARGIN_METERS;
 
     Logger.recordOutput("Odometry/OffField", offField);
     Logger.recordOutput("Odometry/LargestVisionJumpMeters", largestJumpThisLoop);

@@ -112,7 +112,9 @@ then decide whether the code achieves it. Describing what the code does is not r
 
 - **Thread safety** — it is a singleton read from the odometry thread and the main loop.
 - **Stale data** — cached values never refreshed, or a mix of old and new within one cycle.
-- **Alliance flipping** — missing, or applied twice.
+- **Alliance flipping** — use the [field coordinate rules](../../docs/robot-spec.md#field-coordinates).
+  Robot targets rotate for blue. BLine paths flip for red in BLine's frame before conversion
+  back to Center/Red.
 - **Math** — coordinate conventions (field vs robot relative), degrees vs radians, sign errors.
 
 ### Robot

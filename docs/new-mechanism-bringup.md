@@ -60,7 +60,9 @@ Kraken X44 FOC, 45:1  →  7368 / 45  ≈ 164 RPM at the mechanism
 
 If that number is nowhere near what the mechanism needs to do, the gear ratio is wrong and
 everything downstream is built on it. Catching it here costs a minute; catching it on the
-practice field costs an afternoon.
+practice field costs an afternoon. For mechanisms using a field target or zone, define it in
+[Center/Red](robot-spec.md#field-coordinates) from the red perspective and apply the blue flip
+once at the call site.
 
 ### Linear mechanisms only
 

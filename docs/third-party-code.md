@@ -21,7 +21,7 @@ copy-paste.
 | `frc/lib/util/LoggedTunableBoolean.java` | FRC 6328 pattern | MIT-style | Same lineage as above |
 | `frc/lib/util/BatteryLogger.java` | FRC 6328 | MIT-style | Attributed in the file |
 | `frc/lib/util/AllianceFlipUtil.java` | FRC 6328 | MIT-style | Attributed in the file |
-| `frc/lib/util/FieldConstants.java` | FRC 6328 | MIT-style | Attributed in the file |
+| `frc/lib/util/FieldConstants.java` | FRC 6328 | MIT-style | Adapted to [Center/Red](robot-spec.md#field-coordinates) using WPILib’s native layout and a temporary origin shift |
 | `frc/lib/util/GeomUtil.java` | FRC 6328 | MIT-style | 3467 ships a copy too; common ancestor is 6328 |
 | `frc/lib/util/ContinuousConditionalCommand.java` | FRC 6328 | MIT-style | Attributed in the file |
 | `frc/lib/util/PhoenixUtil.java` | FRC 6328 | MIT-style | Attributed in the file |

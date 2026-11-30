@@ -90,5 +90,5 @@ IO pattern (`XxxIO` / `XxxIOReal` / `XxxIOSim`, subsystem, constants, commands) 
 each deliberately fails to compile until the unguessable values are supplied.
 
 Template values carried over from the 2026 robot are **wrong for a 2027 robot** — swerve
-constants, camera transforms, the AprilTag layout, BLine path limits in `deploy/autos/config.json`. See the
+constants, camera transforms, the AprilTag layout, BLine path limits in `deploy/autos/config.json`, and the [field coordinate review at kickoff](../docs/robot-spec.md#field-coordinates). See the
 Template Status table in [`CLAUDE.md`](../CLAUDE.md) before trusting any of them.

@@ -126,8 +126,8 @@ public class RobotState {
   /**
    * Returns the current estimated robot pose on the field.
    *
-   * <p>The origin (0, 0) is at the blue alliance corner, with positive X toward the red alliance
-   * and positive Y to the left when looking from the blue alliance.
+   * <p>Center/Red places the origin at midfield, with positive X toward blue and positive Y to the
+   * left when looking from the red alliance wall.
    *
    * @return The robot's current estimated pose
    */
@@ -151,8 +151,8 @@ public class RobotState {
    * Returns the robot's velocity in field-relative coordinates.
    *
    * <ul>
-   *   <li>vx = velocity toward the red alliance (positive X direction)
-   *   <li>vy = velocity toward the left side of the field (positive Y direction)
+   *   <li>vx = velocity toward the blue alliance (positive X direction)
+   *   <li>vy = velocity left as seen from the red wall (positive Y direction)
    *   <li>omega = rotational velocity (counterclockwise positive)
    * </ul>
    *
@@ -188,7 +188,7 @@ public class RobotState {
   /**
    * Returns the 2D distance from the robot to an arbitrary point on the field.
    *
-   * @param point The target point (2D field coordinates, blue-origin)
+   * @param point The target point (2D field coordinates, Center/Red)
    * @return Distance to the point
    */
   public Distance getDistanceToPoint(Translation2d point) {
@@ -213,7 +213,7 @@ public class RobotState {
    * Keeping the offset at the call site rather than baked in here means this method stays correct
    * for front-facing mechanisms too.
    *
-   * @param target The point to aim at (2D field coordinates, blue-origin)
+   * @param target The point to aim at (2D field coordinates, Center/Red)
    * @return The heading the robot should face
    */
   public Rotation2d getAngleToTarget(Translation2d target) {

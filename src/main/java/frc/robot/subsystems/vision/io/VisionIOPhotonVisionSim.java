@@ -9,16 +9,19 @@ package frc.robot.subsystems.vision.io;
 
 import static frc.robot.subsystems.vision.VisionConstants.aprilTagLayout;
 
+import frc.lib.util.FieldConstants;
 import java.util.function.Supplier;
 import org.photonvision.simulation.PhotonCameraSim;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
+import org.wpilib.fields.Field;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Transform3d;
 
 /** IO implementation for physics sim using PhotonVision simulator. */
 public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
   private static VisionSystemSim visionSim;
+  private static Field nativeTagLayout;
 
   private final Supplier<Pose2d> poseSupplier;
   private final PhotonCameraSim cameraSim;
@@ -44,11 +47,14 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
     if (visionSim == null) {
       visionSim = new VisionSystemSim("main");
       visionSim.addAprilTags(aprilTagLayout);
+      // Simulate the coprocessor's native-frame PnP result. The estimator applies the
+      // centered layout origin to it just as it does on the real robot.
+      nativeTagLayout = FieldConstants.loadNativeField();
     }
 
     // Add sim camera
     var cameraProperties = new SimCameraProperties();
-    cameraSim = new PhotonCameraSim(camera, cameraProperties, aprilTagLayout);
+    cameraSim = new PhotonCameraSim(camera, cameraProperties, nativeTagLayout);
     visionSim.addCamera(cameraSim, robotToCamera);
   }
 

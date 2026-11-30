@@ -72,6 +72,10 @@ values in `RobotState`, the `AutoAim/*` keys from `DriveCommands`, the
 
 ## Comparing Logs in AdvantageScope
 
+Use the source build's field origin. This template now logs Center/Red (Systemcore). A
+blue-origin recording contains vision inputs in the old frame. Replay that recording
+against a matching revision or explicitly migrate its pose data before comparing outputs.
+
 1. Open the original log
 2. File → Open Log (additional) → select `_sim.wpilog`
 3. Pin both on the same timeline

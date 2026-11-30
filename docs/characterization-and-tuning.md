@@ -254,9 +254,9 @@ minutes here — it is the cheapest bug you will ever find.
 
 **Straight-line test.** Tape a start line and a mark exactly 5.00 m away.
 
-1. Reset pose (`B` on the controller, or `drive.setPose()`)
-2. Drive straight to the mark, stop, read `Odometry/Robot` X in AdvantageScope
-3. It should read 5.00 m ± 5 cm (1%)
+1. Record the starting `Odometry/Robot` translation in AdvantageScope using Center/Red.
+2. Drive straight to the mark, stop, and record the ending translation.
+3. The distance between the two translations should be 5.00 m ± 5 cm (1%).
 
 | Result | Points at |
 |---|---|
@@ -267,8 +267,8 @@ minutes here — it is the cheapest bug you will ever find.
 **Box test.** Drive a 2 m square back to the start *without rotating* (pure translation,
 field-relative).
 
-1. Reset pose, drive the square, stop where you started
-2. `Odometry/Robot` should return to within ~10 cm of the origin
+1. Record the starting pose, drive the square, and stop where you started.
+2. `Odometry/Robot` should return to within ~10 cm of the recorded start.
 3. Physically measure the robot's real offset from the start mark and compare
 
 | Result | Points at |

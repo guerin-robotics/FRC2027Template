@@ -71,7 +71,8 @@ import org.wpilib.simulation.DriverStationSim;
 ## Phase 2 — Discover
 
 1. Parse the goal → identify relevant subsystems
-2. Map to NT field paths using AdvantageKit patterns:
+2. Map to NT field paths using AdvantageKit patterns. For field poses and auto geometry,
+   read this template’s Center/Red coordinates as documented in `docs/robot-spec.md`:
    - Subsystem outputs: `/AdvantageKit/RealOutputs/<Subsystem>/<Field>`
    - Robot state: `/AdvantageKit/DriverStation/<Field>`
 3. Determine required robot mode:
