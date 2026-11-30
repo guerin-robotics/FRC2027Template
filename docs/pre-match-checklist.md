@@ -52,10 +52,10 @@ two in sync — edit both or neither.
 - [ ] Correct auto selected on the dashboard (a BLine routine, or a characterization
       routine —
       the name says which)
-- [ ] For a BLine routine, robot placed to match its starting pose — `Auto/StartCheck/PositionOK` and
-      `RotationOK` both true, and the Auto Preview widget shows the path on the right side of the
-      field for the alliance and Left/Right you selected. Characterization routines have no path,
-      so skip this item for them
+- [ ] For a BLine routine, the Auto Preview widget shows the path on the correct side of the field
+      for the alliance and Left/Right you selected. If `Auto/StartCheck/HasAuthoredStart` is true,
+      place the robot so `PositionOK` and `RotationOK` are both true. For a live-pose start, place
+      the robot where the routine is intended to begin.
 
 ## Function Check (on the cart or in the pit, before queueing)
 

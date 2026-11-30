@@ -46,14 +46,11 @@ public final class AutoPreview {
   private boolean loadedFlip;
   private boolean loadedMirror;
 
-  /** Start pose of the first leg, as it will run. Null when nothing valid is selected. */
+  /** Authored start of the first leg, if any. */
   private Pose2d startPose = null;
 
-  /**
-   * False when the first path has no rotation target. FollowPath then holds the robot's live
-   * starting heading, so any heading is a valid start and the heading check must not fail.
-   */
-  private boolean startHeadingConstrained = true;
+  /** Only a waypoint at the start specifies the robot's reset heading. */
+  private boolean startHeadingConstrained;
 
   public AutoPreview() {
     this(Path::new);
@@ -116,6 +113,7 @@ public final class AutoPreview {
     field.getObject("path").setPoses();
     Logger.recordOutput("Auto/PreviewPath", new Pose2d[0]);
     startPose = null;
+    startHeadingConstrained = false;
     if (pathNames.isEmpty()) {
       Logger.recordOutput("Auto/PreviewStatus", "No BLine path for the selected auto");
       return;
@@ -132,15 +130,16 @@ public final class AutoPreview {
           fieldPoses.add(new Pose2d(translation, Rotation2d.ZERO));
         }
         if (i == 0) {
-          startPose = BLineAutos.convertFieldFrame(path.getStartPose());
+          startPose = path.getAuthoredStartPose().map(BLineAutos::convertFieldFrame).orElse(null);
           startHeadingConstrained =
-              path.getPathElements().stream()
-                  .anyMatch(e -> e instanceof Path.Waypoint || e instanceof Path.RotationTarget);
+              startPose != null && path.getPathElements().getFirst() instanceof Path.Waypoint;
         }
       }
       field.getObject("path").setPoses(fieldPoses);
       Logger.recordOutput("Auto/PreviewPath", poses.toArray(Pose2d[]::new));
-      Logger.recordOutput("Auto/StartPose", startPose);
+      if (startPose != null) {
+        Logger.recordOutput("Auto/StartPose", startPose);
+      }
       Logger.recordOutput("Auto/PreviewStatus", "Loaded " + pathNames.size() + " paths");
     } catch (RuntimeException e) {
       startPose = null;
@@ -149,6 +148,7 @@ public final class AutoPreview {
   }
 
   private void checkStartPose(Pose2d robotPose) {
+    Logger.recordOutput("Auto/StartCheck/HasAuthoredStart", startPose != null);
     if (startPose == null) {
       Logger.recordOutput("Auto/StartCheck/DistanceInches", Double.NaN);
       Logger.recordOutput("Auto/StartCheck/RotationDiffDegrees", Double.NaN);
@@ -159,7 +159,9 @@ public final class AutoPreview {
     double distanceInches =
         metersToInches(robotPose.getTranslation().getDistance(startPose.getTranslation()));
     double rotationDegrees =
-        Math.abs(robotPose.getRotation().minus(startPose.getRotation()).getDegrees());
+        startHeadingConstrained
+            ? Math.abs(robotPose.getRotation().minus(startPose.getRotation()).getDegrees())
+            : Double.NaN;
     Logger.recordOutput("Auto/StartCheck/DistanceInches", distanceInches);
     Logger.recordOutput("Auto/StartCheck/RotationDiffDegrees", rotationDegrees);
     Logger.recordOutput(

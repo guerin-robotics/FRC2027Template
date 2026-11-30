@@ -21,6 +21,19 @@ class AutoPreviewTest {
   }
 
   @Test
+  void drawsDestinationWhenPathStartsFromLivePose() {
+    var destination = new Translation2d(3.0, 2.0);
+    var preview =
+        new AutoPreview(name -> new Path(new Path.Waypoint(destination, 0.0, Rotation2d.ZERO)));
+
+    preview.update(List.of("test"), false, false, Pose2d.ZERO);
+
+    assertEquals(
+        List.of(new Pose2d(destination, Rotation2d.ZERO)),
+        preview.getField().getObject("path").getPoses());
+  }
+
+  @Test
   void drawsFlippedAndMirroredPathAndLiveMarkersInBlueWallCoordinates() {
     var preview =
         new AutoPreview(
