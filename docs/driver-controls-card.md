@@ -51,7 +51,7 @@ Flight stick, port 0.
 | Stick forward/back | Drive forward/back (field-relative) | Robot coasts to stop |
 | Stick left/right | Drive left/right (field-relative) | Robot coasts to stop |
 | Twist | Rotate | — |
-| Button 2 | Reset field heading to 0° (toward blue) | — |
+| Button 2 | Reset field heading: face the opposing wall first (0° red, 180° blue) | — |
 | Button 3 (hold) | Hold field heading at 0° (toward blue) while still driving | Returns to normal drive |
 | Button 4 (hold) | X the wheels — resists being pushed | Wheels return to normal on next move |
 

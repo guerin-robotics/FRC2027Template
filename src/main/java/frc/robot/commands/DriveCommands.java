@@ -403,10 +403,17 @@ public class DriveCommands {
         .named("Drive_StopWithX");
   }
 
-  /** Resets heading while preserving translation and the enabled Drive requirement. */
+  /**
+   * Resets heading to "facing downfield" for the current alliance, preserving translation and the
+   * enabled Drive requirement. Downfield is 0 degrees (+X) for red and 180 degrees for blue in the
+   * Center/Red frame, so the driver resets while facing the opposing wall.
+   */
   public static Command resetGyro(Drive drive) {
     Runnable reset =
-        () -> drive.setPose(new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO));
+        () ->
+            drive.setPose(
+                new Pose2d(
+                    drive.getPose().getTranslation(), AllianceFlipUtil.apply(Rotation2d.ZERO)));
     Command enabledReset = drive.run(co -> reset.run()).named("Drive_ResetGyroEnabled");
     return Command.noRequirements(
             co -> {
