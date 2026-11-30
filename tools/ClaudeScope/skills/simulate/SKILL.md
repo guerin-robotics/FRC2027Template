@@ -24,11 +24,14 @@ Launches WPILib robot simulation, connects ClaudeScope to the live NT4 feed, and
 **Add to `simulationPeriodic()` after `robotContainer.updateSimulation()`:**
 ```java
 var nt = NetworkTableInstance.getDefault();
-DriverStationSim.setEnabled(nt.getEntry("/Sim/Enable").getBoolean(false));
+boolean autonomous = nt.getEntry("/Sim/Autonomous").getBoolean(false);
+boolean utility = nt.getEntry("/Sim/Test").getBoolean(false);
+boolean conflictingModes = autonomous && utility;
+DriverStationSim.setEnabled(!conflictingModes && nt.getEntry("/Sim/Enable").getBoolean(false));
 DriverStationSim.setRobotMode(
-    nt.getEntry("/Sim/Autonomous").getBoolean(false)
+    autonomous && !utility
         ? RobotMode.AUTONOMOUS
-        : nt.getEntry("/Sim/Test").getBoolean(false) ? RobotMode.UTILITY : RobotMode.TELEOPERATED);
+        : utility && !autonomous ? RobotMode.UTILITY : RobotMode.TELEOPERATED);
 DriverStationSim.notifyNewData();
 ```
 
@@ -50,7 +53,7 @@ import org.wpilib.simulation.DriverStationSim;
 1. **Find the robot project path** — check memory and CLAUDE.md first; if not found, search upward from cwd for `build.gradle` containing `GradleRIO`; ask the user if still not found
 2. **Launch the sim** using the **PowerShell tool** with `run_in_background: true` — the Bash tool (Git Bash) cannot run `.bat` files:
    ```powershell
-   .\gradlew.bat simulateJava 2>&1
+   .\gradlew.bat run 2>&1
    ```
 3. **Poll until NT is live** — retry every 3s, up to 90s timeout (Gradle + JVM startup is slow). Use **PowerShell tool**:
    ```powershell
@@ -80,9 +83,9 @@ import org.wpilib.simulation.DriverStationSim;
 | Goal type | Robot mode |
 |---|---|
 | Observe initialized state | Disabled — no enable needed |
-| Test teleop behavior | `Enable=true`, `Autonomous=false` |
-| Run autonomous routine | `Autonomous=true`, `Enable=true` |
-| Test mode | `Test=true`, `Enable=true` |
+| Test teleop behavior | `Autonomous=false`, `Test=false`, `Enable=true` |
+| Run autonomous routine | `Autonomous=true`, `Test=false`, `Enable=true` |
+| Run Utility OpMode | `Autonomous=false`, `Test=true`, `Enable=true` |
 
 ---
 
@@ -105,18 +108,30 @@ ClaudeScope get "/SmartDashboard/Auto Choices/options" --session <id>
 
 ### Enabling the Robot
 
-Use **PowerShell tool** (no `MSYS_NO_PATHCONV=1` needed):
+Disable before switching modes, clear the unused flag or flags, then enable. The snippet keeps
+the robot disabled if both mode flags are true. Use PowerShell:
 ```powershell
 # Autonomous
+ClaudeScope set "/Sim/Enable=false" --session <id>
+ClaudeScope set "/Sim/Test=false" --session <id>
 ClaudeScope set "/Sim/Autonomous=true" --session <id>
 ClaudeScope set "/Sim/Enable=true" --session <id>
 
 # Teleop
+ClaudeScope set "/Sim/Enable=false" --session <id>
+ClaudeScope set "/Sim/Test=false" --session <id>
 ClaudeScope set "/Sim/Autonomous=false" --session <id>
+ClaudeScope set "/Sim/Enable=true" --session <id>
+
+# Utility
+ClaudeScope set "/Sim/Enable=false" --session <id>
+ClaudeScope set "/Sim/Autonomous=false" --session <id>
+ClaudeScope set "/Sim/Test=true" --session <id>
 ClaudeScope set "/Sim/Enable=true" --session <id>
 ```
 
-> `/Sim/Enable` and `/Sim/Autonomous` work because the robot only subscribes to them (never publishes). The SendableChooser limitation above does not apply here.
+> The robot only subscribes to `/Sim/Enable`, `/Sim/Autonomous`, and `/Sim/Test`, so ClaudeScope
+> can write them.
 
 ### Collecting Data
 

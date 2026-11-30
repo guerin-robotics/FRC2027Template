@@ -21,9 +21,10 @@ Event triggers (lib_key) used in these paths:
 Bind any new keys with BLineAutos.bind(...) in RobotContainer BEFORE any routine is
 built. A bound command must not require the drive.
 Author blue-left only in BLine Web. BLine flips for red and applies the autonomous OpMode's
-mirror. The builder bridges pose reads and resets between blue-origin and Center/Red. View
-the preview and logged poses in Center/Red.
-Reset odometry on the first path only (builder.withPoseReset(drive::setPose), then clear it).
+mirror. The builder bridges pose reads and resets between blue-origin and Center/Red. Use
+Blue Wall coordinates for the Elastic Auto Preview widget and Center/Red for the pose logs.
+Use BLineAutos.followFirst(builder, path) to reset odometry on the first path, and
+BLineAutos.follow(builder, path) for later paths.
 Give every path command a timeout from Constants.Waits.
 List the routine in BLineAutos.all(...).
 Do not edit any file under deploy/autos by hand.

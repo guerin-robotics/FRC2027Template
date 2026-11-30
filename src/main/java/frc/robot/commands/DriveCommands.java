@@ -31,6 +31,7 @@ import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
 import org.wpilib.system.Timer;
+import org.wpilib.util.Alert;
 
 /**
  * Game-agnostic drive command factories.
@@ -403,8 +404,14 @@ public class DriveCommands {
         .named("Drive_StopWithX");
   }
 
+  private static final Alert gyroResetSkippedAlert =
+      new Alert(
+          "Gyro reset skipped: alliance unknown",
+          "Wait for the Driver Station alliance, then press gyro reset again.",
+          Alert.Level.MEDIUM);
+
   /**
-   * Resets heading to "facing downfield" for the current alliance, preserving translation and the
+   * With a known alliance, resets heading to "facing downfield", preserving translation and the
    * enabled Drive requirement. Downfield is 0 degrees (+X) for red and 180 degrees for blue in the
    * Center/Red frame, so the driver resets while facing the opposing wall.
    */
@@ -417,6 +424,12 @@ public class DriveCommands {
     Command enabledReset = drive.run(co -> reset.run()).named("Drive_ResetGyroEnabled");
     return Command.noRequirements(
             co -> {
+              boolean skipped = !AllianceFlipUtil.hasAlliance();
+              Logger.recordOutput("Drive/GyroResetSkipped", skipped);
+              gyroResetSkippedAlert.set(skipped);
+              if (skipped) {
+                return;
+              }
               if (org.wpilib.driverstation.RobotState.isDisabled()) {
                 reset.run();
               } else {

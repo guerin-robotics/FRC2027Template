@@ -13,7 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bline.commands.FollowPath;
+import bline.field.FlippingUtil;
 import bline.path.Path;
+import frc.lib.util.AllianceFlipUtil;
+import frc.lib.util.FieldConstants;
 import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
 import frc.robot.commands.DriveCommands;
@@ -33,6 +36,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -188,10 +192,8 @@ class RobotContainerSmokeTest {
   }
 
   @Test
-  void deselectingAutoBeforeEnableClearsPreview() throws ReflectiveOperationException {
-    Field field = RobotContainer.class.getDeclaredField("autoPreview");
-    field.setAccessible(true);
-    AutoPreview preview = (AutoPreview) field.get(container);
+  void deselectingAutoBeforeEnableClearsPreview() {
+    AutoPreview preview = containerPreview();
     preview.showActivePath(new Translation2d[] {new Translation2d(1.0, 2.0)});
     assertFalse(preview.getField().getObject("activePath").getPoses().isEmpty());
 
@@ -208,7 +210,9 @@ class RobotContainerSmokeTest {
     Command owner = drive.run(co -> co.park()).named("Test_Drive_Owner");
     Scheduler scheduler = Scheduler.getDefault();
     Pose2d startingPose = new Pose2d(1.0, 2.0, Rotation2d.fromDegrees(40.0));
+    var originalStation = DriverStationSim.getAllianceStationId();
     try {
+      setAlliance(AllianceStationID.RED_1);
       drive.setPose(startingPose);
       scheduler.schedule(reset);
       scheduler.run();
@@ -222,50 +226,81 @@ class RobotContainerSmokeTest {
       scheduler.run();
       assertTrue(scheduler.isScheduledOrRunning(owner));
 
+      setAlliance(AllianceStationID.UNKNOWN);
+      scheduler.schedule(reset);
+      scheduler.run();
+      assertTrue(scheduler.isScheduledOrRunning(owner));
+      assertEquals(startingPose, drive.getPose());
+
+      setAlliance(AllianceStationID.BLUE_1);
       scheduler.schedule(reset);
       scheduler.run();
       assertFalse(scheduler.isScheduledOrRunning(owner));
       assertEquals(startingPose.getTranslation(), drive.getPose().getTranslation());
-      assertEquals(0.0, drive.getPose().getRotation().getDegrees(), 1e-9);
+      assertEquals(Rotation2d.PI, drive.getPose().getRotation());
     } finally {
       scheduler.cancelAll();
       DriverStationSim.setEnabled(false);
-      DriverStationSim.notifyNewData();
+      setAlliance(originalStation);
       drive.setPose(Pose2d.ZERO);
     }
   }
 
+  private static void setAlliance(AllianceStationID station) {
+    DriverStationSim.setAllianceStationId(station);
+    DriverStationSim.notifyNewData();
+    AllianceFlipUtil.refresh();
+  }
+
   @Test
-  void blineLoggingReachesThePreviewWidget() {
-    // createBuilder is the one place BLine's logging consumers are installed. Running a path for
-    // one cycle makes FollowPath publish FollowPath/pathTranslations, which must reach the widget;
-    // if a consumer were never set, the active path would stay empty and nothing would log.
+  void blineResetsAndLogsFlippedAndMirroredPath() {
     Drive drive = findSubsystem(Drive.class);
     AutoPreview preview = new AutoPreview();
-    FollowPath.Builder builder = BLineAutos.createBuilder(drive, () -> false, preview);
-    Command follow =
-        BLineAutos.follow(
-            builder,
-            new Path(new Path.Waypoint(new Translation2d(2.0, 2.0), 0.0, Rotation2d.ZERO)));
-
-    // V3 will not schedule a command that requires Drive while disabled (Drive must not be
-    // controllableDuringDisabled), so enable the sim Driver Station for this one cycle.
-    DriverStationSim.setEnabled(true);
-    DriverStationSim.notifyNewData();
+    var originalStation = DriverStationSim.getAllianceStationId();
     Scheduler scheduler = Scheduler.getDefault();
     try {
+      FollowPath.Builder builder = BLineAutos.createBuilder(drive, () -> true, preview);
+      Command follow =
+          BLineAutos.followFirst(
+              builder,
+              new Path(
+                  new Path.Waypoint(new Translation2d(1.5, 2.0), 0.1, Rotation2d.fromDegrees(30.0)),
+                  new Path.TranslationTarget(new Translation2d(3.0, 2.5))));
+
+      DriverStationSim.setEnabled(true);
+      setAlliance(AllianceStationID.RED_1);
       scheduler.schedule(follow);
       scheduler.run();
-      scheduler.cancel(follow);
-    } finally {
-      DriverStationSim.setEnabled(false);
-      DriverStationSim.notifyNewData();
-    }
 
-    assertTrue(
-        !preview.getField().getObject("activePath").getPoses().isEmpty(),
-        "FollowPath's pathTranslations never reached the Auto Preview widget — a BLine logging"
-            + " consumer is not installed in BLineAutos.createBuilder.");
+      double firstX = FlippingUtil.fieldSizeX - 1.5;
+      double lastX = FlippingUtil.fieldSizeX - 3.0;
+      assertEquals(
+          new Pose2d(
+              FieldConstants.halfLength - firstX,
+              FieldConstants.halfWidth - 2.0,
+              Rotation2d.fromDegrees(-30.0)),
+          drive.getPose());
+      assertEquals(
+          List.of(
+              new Pose2d(firstX, 2.0, Rotation2d.ZERO), new Pose2d(lastX, 2.5, Rotation2d.ZERO)),
+          preview.getField().getObject("activePath").getPoses());
+    } finally {
+      scheduler.cancelAll();
+      DriverStationSim.setEnabled(false);
+      setAlliance(originalStation);
+      drive.setPose(Pose2d.ZERO);
+      BLineAutos.createBuilder(drive, () -> false, containerPreview());
+    }
+  }
+
+  private static AutoPreview containerPreview() {
+    try {
+      Field field = RobotContainer.class.getDeclaredField("autoPreview");
+      field.setAccessible(true);
+      return (AutoPreview) field.get(container);
+    } catch (ReflectiveOperationException e) {
+      throw new AssertionError("Could not read RobotContainer.autoPreview", e);
+    }
   }
 
   @Test
