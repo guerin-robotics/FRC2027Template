@@ -282,7 +282,7 @@ Keep them.
 ```
 
 Deploy with the WPILib VS Code extension, or `./gradlew deploy`. See [docs/testing.md](docs/testing.md)
-for the three test classes and what the build verifies.
+for the test classes and what the build verifies.
 
 Logs are written to `/U/logs` on the robot's USB drive. Replay a log with
 `./gradlew replayWatch`, or set `Constants.simMode = Mode.REPLAY`.

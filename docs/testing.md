@@ -3,7 +3,7 @@
 What is under test, what each check catches, and what to add when you build a mechanism.
 
 The suite is deliberately minimal, modelled on 6328's public robot code (one
-`RobotContainerTest`, plus constant checks wired into deploy and PRs): **3 active test classes**, all
+`RobotContainerTest`, plus constant checks wired into deploy and PRs): **6 active test classes**, all
 fast, none touching hardware. It covers the failures that are *silent* — a robot that will not
 construct, two devices on one CAN ID, an event marker nothing is bound to — and leaves
 behaviour to simulation, logs and practice time. Adding a test is cheap; maintaining one that
@@ -65,6 +65,19 @@ ladder in `Vision.periodic()`. The thresholds were tuned against real 2026 match
 that stops firing raises no error; the robot just teleports mid-auto. The test reads the thresholds
 from `VisionConstants` rather than restating them, so retuning one does not break it. Deleting or
 reordering a filter does.
+
+### Field frame and auto preview
+
+The robot works in Center/Red ([robot-spec](robot-spec.md#field-coordinates)); BLine and PhotonVision
+each speak a different frame, and a wrong conversion has no symptom except a robot driving to the
+wrong place.
+
+- **`frc/robot/autos/BLineFieldFrameTest`** — a BLine blue-origin pose converts to Center/Red and back.
+- **`frc/robot/autos/AutoPreviewTest`** — the Auto Preview widget draws flipped and mirrored paths and
+  live markers in the Elastic Blue Wall frame, and draws the destination when a path starts from the
+  live pose.
+- **`frc/robot/subsystems/vision/PhotonVisionFieldFrameTest`** — simulated single-tag and multi-tag
+  PhotonVision solves both return Center/Red poses.
 
 ### Simulated drivetrain
 
