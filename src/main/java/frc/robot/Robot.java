@@ -17,7 +17,7 @@ import frc.lib.util.LoopTimeMonitor;
 import frc.lib.util.MatchMetadataLogger;
 import frc.lib.util.PhoenixSignalLogger;
 import frc.robot.generated.TunerConstants;
-import frc.robot.opmodes.AutoOpMode;
+import frc.robot.opmodes.AutoOutcomeLogger;
 import frc.robot.opmodes.OpModes;
 import org.littletonrobotics.junction.AutoLogOutputManager;
 import org.littletonrobotics.junction.LogFileUtil;
@@ -39,10 +39,12 @@ import org.wpilib.telemetry.Telemetry;
  */
 public class Robot extends LoggedOpModeRobot {
   private final RobotContainer robotContainer;
-  private AutoOpMode runningAuto;
 
   /** Shared battery/energy logger — subsystems call {@code reportCurrentUsage()} each loop. */
   public static final BatteryLogger batteryLogger = new BatteryLogger();
+
+  /** Logs each auto's duration and outcome. Its scheduler listener is registered once, below. */
+  private final AutoOutcomeLogger autoOutcomes = new AutoOutcomeLogger();
 
   /** Loop-time watchdog. 2026 ran ~30 Hz all season without anyone noticing. */
   private final LoopTimeMonitor loopMonitor = new LoopTimeMonitor();
@@ -112,13 +114,7 @@ public class Robot extends LoggedOpModeRobot {
     // Log which commands are running. Registers scheduler hooks; must happen before any
     // command is scheduled or the first few will be missed.
     CommandLogger.start();
-    Scheduler.getDefault()
-        .addEventListener(
-            event -> {
-              if (runningAuto != null) {
-                runningAuto.onSchedulerEvent(event);
-              }
-            });
+    Scheduler.getDefault().addEventListener(autoOutcomes::onSchedulerEvent);
 
     // Configure CTRE hoot logging. Recording itself starts on enable — see PhoenixSignalLogger
     // for why it is not always-on.
@@ -129,7 +125,7 @@ public class Robot extends LoggedOpModeRobot {
 
     // Offer the OpModes on the Driver Station: teleop, one autonomous per routine and side, and
     // the utility (characterization) routines.
-    OpModes.register(this, robotContainer);
+    OpModes.register(this, robotContainer, autoOutcomes);
     publishOpModes();
 
     // Short pre-match checklist, visible from the driver station without paper.
@@ -233,13 +229,12 @@ public class Robot extends LoggedOpModeRobot {
     disabledTimer.stop();
   }
 
-  /** Tracks the active autonomous OpMode for scheduler outcome logging. */
-  public void trackAuto(AutoOpMode auto) {
-    runningAuto = auto;
-  }
-
-  /** Everything that should happen on any enable. Each OpMode calls this from its start(). */
-  public void onEnable() {
+  /**
+   * Every enable, whichever OpMode is selected. AdvantageKit calls this on the disabled-to-enabled
+   * edge, before the OpMode's {@code start()}, so no OpMode has to remember to do it.
+   */
+  @Override
+  public void disabledExit() {
     enableBrakeMode();
     PhoenixSignalLogger.start();
   }

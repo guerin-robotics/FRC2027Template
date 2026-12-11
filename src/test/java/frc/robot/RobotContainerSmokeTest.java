@@ -21,6 +21,7 @@ import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
 import frc.robot.commands.DriveCommands;
 import frc.robot.opmodes.AutoOpMode;
+import frc.robot.opmodes.AutoOutcomeLogger;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.vision.Vision;
 import java.lang.reflect.Field;
@@ -198,7 +199,7 @@ class RobotContainerSmokeTest {
     assertFalse(preview.getField().getObject("activePath").getPoses().isEmpty());
 
     // WPILib closes a deselected OpMode even if it never called start() or end().
-    new AutoOpMode(null, container, "Preview test", () -> null, false).close();
+    new AutoOpMode(container, new AutoOutcomeLogger(), "Preview test", () -> null, false).close();
 
     assertTrue(preview.getField().getObject("activePath").getPoses().isEmpty());
   }
