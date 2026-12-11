@@ -258,9 +258,8 @@ Everything carried over describes the **2026** robot. In rough order:
    zeroing each module and cannot be guessed.
 2. **`.wpilib/wpilib_preferences.json`** — verify the team number.
 3. **`subsystems/vision/VisionConstants.java`** — camera names must match the coprocessor
-   config, and `robotToCameraN` are identity placeholders that must be measured. Delete
-   cameras the robot doesn't have — the count must match in all three `RobotContainer`
-   branches (REAL, SIM, REPLAY).
+   config, and the `CAMERAS` transforms are identity placeholders that must be measured.
+   Delete cameras the robot doesn't have from `CAMERAS`; every mode builds one IO per entry.
 4. **`lib/FieldConstants.java`** — update `aprilTagLayout` when WPILib ships the 2027 field.
 5. **`src/main/deploy/autos/`** — set `config.json`'s speed and acceleration ceilings from the
    2027 robot's tested limits, draw paths in BLine Web, then tune the follower gains in

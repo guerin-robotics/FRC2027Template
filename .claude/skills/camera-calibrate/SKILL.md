@@ -1,11 +1,11 @@
 ---
 name: camera-calibrate
-description: Measure and verify the robotToCameraN transforms in VisionConstants, using logged tag observations. Use when a camera is added, moved or remounted, when vision poses are offset or swim with distance, or at season start when the transforms are still identity placeholders. Proposes values from evidence; the user confirms before anything is written.
+description: Measure and verify the camera transforms in VisionConstants.CAMERAS, using logged tag observations. Use when a camera is added, moved or remounted, when vision poses are offset or swim with distance, or at season start when the transforms are still identity placeholders. Proposes values from evidence; the user confirms before anything is written.
 ---
 
 # Camera Calibration
 
-Vision pose estimates are only as good as `robotToCameraN` in `subsystems/vision/VisionConstants.java`.
+Vision pose estimates are only as good as the `robotToCamera` of each `CAMERAS` entry in `subsystems/vision/VisionConstants.java`.
 A 1 inch error in position is a 1 inch error in every pose that camera produces, and a 1 degree yaw
 error grows with tag distance. The template ships **identity placeholders** — until this skill has
 been run on the real robot, vision output is wrong.
@@ -18,14 +18,15 @@ been run on the real robot, vision output is wrong.
 - Never edit the AprilTag layout here. `FieldConstants.aprilTagLayout` supplies Center/Red poses. Express the measured field pose
   in the same frame and set AdvantageScope to Center/Red (Systemcore). See `docs/robot-spec.md`,
   “Field coordinates”.
-- Camera count must match the `VisionIO` instances in `RobotContainer` for all three modes.
+- `VisionConstants.CAMERAS` is the only place the camera count lives; `RobotContainer` builds one
+  `VisionIO` per entry in every mode. Keep `cameraStdDevFactors` the same length.
 
 ## Step 1 — Establish what is being calibrated
 
 Ask for, or read:
 
-1. Which cameras (`camera0Name` ... `camera3Name`) and whether their names match the coprocessor.
-2. Current `robotToCameraN` values (placeholder identity = nothing has been measured yet).
+1. Which cameras (the `CAMERAS` names) and whether their names match the coprocessor.
+2. Current `robotToCamera` values (placeholder identity = nothing has been measured yet).
 3. A log or live session where the robot sat **still** with tags in view. Drive-by data is not
    usable for this: motion adds latency and odometry error that look like a transform error.
 
@@ -84,7 +85,7 @@ See `docs/characterization-and-tuning.md`.
 
 ## Step 4 — Verify in sim and replay
 
-- Sim: confirm the camera count and the transforms are consumed in all three modes.
+- Sim: confirm every `CAMERAS` entry and its transform is consumed.
 - Replay: run the log against the new transform (`.agent/skills/replay-testing.md`) and compare
   `Vision/Summary/RobotPoses` against the known pose. Report the error before and after, per camera,
   at two or more distances.

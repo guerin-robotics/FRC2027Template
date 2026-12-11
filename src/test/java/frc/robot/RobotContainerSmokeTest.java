@@ -21,6 +21,7 @@ import frc.lib.util.FieldConstants;
 import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
 import frc.robot.commands.DriveCommands;
+import frc.robot.hardware.SimHardware;
 import frc.robot.opmodes.AutoOpMode;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.vision.Vision;
@@ -64,10 +65,10 @@ import org.wpilib.simulation.RoboRioSim;
  * simply never runs {@code Logger.processInputs()}: no inputs, no replay, no error. {@link
  * #everySubsystemProcessesItsInputsEveryLoop} fails when that happens.
  *
- * <p><b>Runs in SIM.</b> {@code Constants.currentMode} resolves to {@code SIM} off a robot, so the
- * physics-sim IO implementations are built — including four {@code VisionIOPhotonVisionSim}
- * cameras. The {@code REAL} branch cannot be covered here; it constructs Phoenix device objects
- * against hardware that is not present.
+ * <p><b>Runs in SIM.</b> The container is built with {@code SimHardware}, so the physics-sim IO
+ * implementations are used, including one {@code VisionIOPhotonVisionSim} per camera. {@code
+ * RealHardware} cannot be covered here; it constructs Phoenix device objects against hardware that
+ * is not present.
  *
  * <p><b>Cleanup matters.</b> {@code Scheduler.getDefault()} is JVM-wide and shared with every other
  * test in this module, and {@code RobotContainer} installs default commands on it. {@link
@@ -106,7 +107,7 @@ class RobotContainerSmokeTest {
     // Vision.periodic()/Drive.periodic() call Logger.processInputs unconditionally.
     TestLogging.start();
 
-    container = new RobotContainer(new BatteryLogger());
+    container = new RobotContainer(new SimHardware(), new BatteryLogger());
   }
 
   @AfterAll

@@ -40,15 +40,34 @@ public class Indexer implements Mechanism {
 }
 ```
 
-`RobotContainer` picks the IO for each mode, the same three-way switch drive and vision use:
+The IO for each mode comes from `frc.robot.hardware.RobotHardware`, the same way drive and vision
+get theirs. Add one method to the interface and implement it in all three profiles. The interface
+has no default methods, so the build fails until every profile has one:
 
 ```java
-// REAL
-indexer = new Indexer(new BeamBreakIODigitalInput(Constants.DioPorts.INDEXER_BEAM_BREAK, false));
-// SIM
-indexer = new Indexer(new BeamBreakIOSim(() -> RobotState.getInstance().hasPieceInIndexer()));
-// REPLAY
-indexer = new Indexer(new BeamBreakIO() {});
+// RobotHardware
+BeamBreakIO indexerBeamBreak();
+
+// RealHardware
+public BeamBreakIO indexerBeamBreak() {
+  return new BeamBreakIODigitalInput(Constants.DioPorts.INDEXER_BEAM_BREAK, false);
+}
+
+// SimHardware
+public BeamBreakIO indexerBeamBreak() {
+  return new BeamBreakIOSim(() -> RobotState.getInstance().hasPieceInIndexer());
+}
+
+// ReplayHardware
+public BeamBreakIO indexerBeamBreak() {
+  return new BeamBreakIO() {};
+}
+```
+
+`RobotContainer` constructs the subsystem once, without switching on the mode:
+
+```java
+indexer = new Indexer(hardware.indexerBeamBreak());
 ```
 
 Then, once:

@@ -57,9 +57,10 @@ Create:
 6. subsystems/[name]/[Name]Visualizer.java — position mechanisms only
 7. commands/[Name]Commands.java
 
-Wire the real and sim implementations in RobotContainer under the existing
-real/sim/replay switch — all three branches — and register a FaultMonitor disconnect
-condition per device. Add the CAN IDs to Constants.CanIds,
+Add a method returning [Name]IO to frc/robot/hardware/RobotHardware and implement it
+in RealHardware, SimHardware and ReplayHardware (the replay one is an anonymous
+[Name]IO() {}). Construct the subsystem once in RobotContainer from that method and
+the batteryLogger, and register a FaultMonitor disconnect condition per device. Add the CAN IDs to Constants.CanIds,
 with a // CANivore or // RIO CAN comment on each line, and the setpoints above to
 Constants.Setpoints. RobotContainer should end up with no bare numbers in it.
 Run ./gradlew build before reporting complete, and ./gradlew simulateJava if you
