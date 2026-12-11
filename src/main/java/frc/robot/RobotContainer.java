@@ -9,6 +9,7 @@ package frc.robot;
 
 import bline.commands.FollowPath;
 import frc.lib.util.AllianceFlipUtil;
+import frc.lib.util.BatteryLogger;
 import frc.lib.util.FaultMonitor;
 import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
@@ -65,8 +66,12 @@ public class RobotContainer {
   /** Auto Side captured when the auto starts, so every leg of one routine mirrors the same way. */
   private boolean mirrorAtAutoStart = false;
 
-  /** The container for the robot. Contains subsystems, OI devices, and commands. */
-  public RobotContainer() {
+  /**
+   * The container for the robot. Contains subsystems, OI devices, and commands.
+   *
+   * @param batteryLogger where each subsystem reports its supply current every loop
+   */
+  public RobotContainer(BatteryLogger batteryLogger) {
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -76,7 +81,8 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
-                new ModuleIOTalonFX(TunerConstants.BackRight));
+                new ModuleIOTalonFX(TunerConstants.BackRight),
+                batteryLogger);
         vision =
             new Vision(
                 drive::addVisionMeasurement,
@@ -98,7 +104,8 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
-                new ModuleIOSim(TunerConstants.BackRight));
+                new ModuleIOSim(TunerConstants.BackRight),
+                batteryLogger);
         Supplier<Pose2d> simCameraPose = drive::getPose;
         vision =
             new Vision(
@@ -121,7 +128,8 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
-                new ModuleIO() {});
+                new ModuleIO() {},
+                batteryLogger);
         // Replay requires one VisionIO per camera so all cameras' logged inputs are replayed.
         // If you change the camera count, change it in all three branches above.
         vision =

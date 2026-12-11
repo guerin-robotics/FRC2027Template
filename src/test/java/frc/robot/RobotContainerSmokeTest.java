@@ -16,6 +16,7 @@ import bline.commands.FollowPath;
 import bline.field.FlippingUtil;
 import bline.path.Path;
 import frc.lib.util.AllianceFlipUtil;
+import frc.lib.util.BatteryLogger;
 import frc.lib.util.FieldConstants;
 import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
@@ -105,7 +106,7 @@ class RobotContainerSmokeTest {
     // Vision.periodic()/Drive.periodic() call Logger.processInputs unconditionally.
     TestLogging.start();
 
-    container = new RobotContainer();
+    container = new RobotContainer(new BatteryLogger());
   }
 
   @AfterAll

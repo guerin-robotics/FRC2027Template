@@ -4,8 +4,8 @@ import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Rotations;
 
+import frc.lib.util.BatteryLogger;
 import frc.lib.util.CommandLogger;
-import frc.robot.Robot;
 import frc.robot.subsystems.exampleLift.io.ExampleLiftIO;
 import frc.robot.subsystems.exampleLift.io.ExampleLiftIOInputsAutoLogged;
 import org.littletonrobotics.junction.Logger;
@@ -101,8 +101,15 @@ public class ExampleLift implements Mechanism {
    */
   private final ExampleLiftVisualizer visualizer = new ExampleLiftVisualizer();
 
-  public ExampleLift(ExampleLiftIO io) {
+  private final BatteryLogger batteryLogger;
+
+  /**
+   * @param io the real, sim or replay IO
+   * @param batteryLogger where {@link #periodic()} reports supply current every loop
+   */
+  public ExampleLift(ExampleLiftIO io, BatteryLogger batteryLogger) {
     this.io = io;
+    this.batteryLogger = batteryLogger;
     this.inputs = new ExampleLiftIOInputsAutoLogged();
   }
 
@@ -121,7 +128,7 @@ public class ExampleLift implements Mechanism {
     // Supply current, not stator — this feeds a battery-power calculation. In 2026 the drivetrain
     // passed stator current here and every power and energy figure from that season is inflated.
     // See .claude/rules/02-hardware.md.
-    Robot.batteryLogger.reportCurrentUsage(
+    batteryLogger.reportCurrentUsage(
         ExampleLiftConstants.NAME, false, inputs.motorSupplyAmps.in(Amps));
 
     // Once per loop, before anything reads it. See the field comment.

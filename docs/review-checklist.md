@@ -57,7 +57,7 @@ rather than assuming a green build means they hold.
 ## 4. Logging Check
 
 - [ ] Every new subsystem `periodic()` calls `Logger.processInputs()`
-- [ ] Every new subsystem `periodic()` calls `Robot.batteryLogger.reportCurrentUsage()`
+- [ ] Every new subsystem `periodic()` calls `reportCurrentUsage()` on the `BatteryLogger` passed to its constructor
 - [ ] Every new motor logs voltage, stator amps, supply amps, velocity and temperature
 - [ ] Any motor driven by a `*TorqueCurrentFOC` request also logs `getTorqueCurrent()`,
       registered at 50 Hz next to stator current
