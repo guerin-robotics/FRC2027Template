@@ -16,10 +16,13 @@ import frc.lib.util.LoggedTracer;
 import frc.lib.util.LoopTimeMonitor;
 import frc.lib.util.MatchMetadataLogger;
 import frc.lib.util.PhoenixSignalLogger;
+import frc.robot.Constants.Mode;
 import frc.robot.generated.TunerConstants;
 import frc.robot.opmodes.AutoOpMode;
 import frc.robot.opmodes.OpModes;
+import java.util.List;
 import org.littletonrobotics.junction.AutoLogOutputManager;
+import org.littletonrobotics.junction.LogDataReceiver;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
@@ -32,10 +35,12 @@ import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 
 /**
- * The VM is configured to automatically run this class, and to call the functions corresponding to
- * each mode, as described in the TimedRobot documentation. If you change the name of this class or
- * the package after creating this project, you must also update the build.gradle file in the
- * project.
+ * The robot program's lifecycle: logging setup, the main loop, and what happens on enable and
+ * disable. {@code Main} starts it; AdvantageKit's {@link LoggedOpModeRobot} calls the hooks below
+ * and runs the selected OpMode. What the robot <i>is</i> (subsystems, autos, bindings) lives in
+ * {@link RobotContainer}.
+ *
+ * <p>If you change the name of this class or its package, update {@code Main} and build.gradle.
  */
 public class Robot extends LoggedOpModeRobot {
   private final RobotContainer robotContainer;
@@ -64,44 +69,8 @@ public class Robot extends LoggedOpModeRobot {
   private boolean hasCoasted = false;
 
   public Robot() {
-    // Record metadata
-    Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
-    Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);
-    Logger.recordMetadata("GitSHA", BuildConstants.GIT_SHA);
-    Logger.recordMetadata("GitDate", BuildConstants.GIT_DATE);
-    Logger.recordMetadata("GitBranch", BuildConstants.GIT_BRANCH);
-    Logger.recordMetadata(
-        "GitDirty",
-        switch (BuildConstants.DIRTY) {
-          case 0 -> "All changes committed";
-          case 1 -> "Uncommitted changes";
-          default -> "Unknown";
-        });
-
-    // Set up data receivers & replay source
-    switch (Constants.currentMode) {
-      case REAL:
-        // Running on a real robot, log to a USB stick ("/U/logs")
-        Logger.addDataReceiver(new WPILOGWriter());
-        Logger.addDataReceiver(new NT4Publisher());
-        break;
-
-      case SIM:
-        // Running a physics simulator, log to NT
-        Logger.addDataReceiver(new NT4Publisher());
-        break;
-
-      case REPLAY:
-        // Replaying a log, set up replay source
-        setUseTiming(false); // Run as fast as possible
-        String logPath = LogFileUtil.findReplayLog();
-        Logger.setReplaySource(new WPILOGReader(logPath));
-        Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
-        break;
-    }
-
-    // Start AdvantageKit logger
-    Logger.start();
+    recordBuildMetadata();
+    startLogging(Constants.currentMode);
 
     // RobotState is a singleton accessed via static getInstance() calls, so AdvantageKit's
     // automatic field scanner cannot find it through the Robot -> RobotContainer object graph.
@@ -142,13 +111,52 @@ public class Robot extends LoggedOpModeRobot {
         Phoenix Tuner: ___ devices
         USB drive in (no USB = no log)
         Correct code deployed, GitDirty clean
-        Not in Test mode; no tuning OpMode selected
+        Not in Utility mode; no tuning OpMode selected
         Drive: all 4 modules
         Vision: tags detected
         Correct auto selected
         Robot on auto start pose
         Swap battery
         """);
+  }
+
+  /** Writes the build's git identity into the log, so a log can be matched back to source. */
+  private static void recordBuildMetadata() {
+    Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
+    Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);
+    Logger.recordMetadata("GitSHA", BuildConstants.GIT_SHA);
+    Logger.recordMetadata("GitDate", BuildConstants.GIT_DATE);
+    Logger.recordMetadata("GitBranch", BuildConstants.GIT_BRANCH);
+    Logger.recordMetadata(
+        "GitDirty",
+        switch (BuildConstants.DIRTY) {
+          case 0 -> "All changes committed";
+          case 1 -> "Uncommitted changes";
+          default -> "Unknown";
+        });
+  }
+
+  /**
+   * Chooses where the log goes, then starts AdvantageKit. The switch is exhaustive: a new {@link
+   * Mode} does not compile until it says where its log goes.
+   */
+  private void startLogging(Mode mode) {
+    List<LogDataReceiver> receivers =
+        switch (mode) {
+          // Running on a real robot: log to a USB stick ("/U/logs") and publish to NT.
+          case REAL -> List.of(new WPILOGWriter(), new NT4Publisher());
+          // Running a physics simulator: publish to NT.
+          case SIM -> List.of(new NT4Publisher());
+          // Replaying a log: read it as fast as possible and write a "_sim" copy beside it.
+          case REPLAY -> {
+            setUseTiming(false);
+            String logPath = LogFileUtil.findReplayLog();
+            Logger.setReplaySource(new WPILOGReader(logPath));
+            yield List.of(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
+          }
+        };
+    receivers.forEach(Logger::addDataReceiver);
+    Logger.start();
   }
 
   /** This function is called periodically during all modes. */
@@ -163,7 +171,7 @@ public class Robot extends LoggedOpModeRobot {
     LoggedTracer.reset();
 
     // Refresh the cached alliance color once per loop so that AllianceFlipUtil.shouldFlip()
-    // doesn't call DriverStation.getAlliance() (which allocates an Optional) dozens of times
+    // doesn't call MatchState.getAlliance() (which allocates an Optional) dozens of times
     // per cycle. This must run BEFORE the scheduler, since commands read the cached value.
     AllianceFlipUtil.refresh();
 
@@ -243,12 +251,4 @@ public class Robot extends LoggedOpModeRobot {
     enableBrakeMode();
     PhoenixSignalLogger.start();
   }
-
-  /** This function is called once when the robot is first started up. */
-  @Override
-  public void simulationInit() {}
-
-  /** This function is called periodically whilst in simulation. */
-  @Override
-  public void simulationPeriodic() {}
 }
