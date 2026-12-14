@@ -9,12 +9,12 @@ package frc.robot.subsystems.drive;
 
 import static org.wpilib.units.Units.*;
 
+import frc.lib.util.BatteryLogger;
 import frc.lib.util.CommandLogger;
 import frc.lib.util.FieldConstants;
 import frc.lib.util.LoggedTracer;
 import frc.robot.Constants;
 import frc.robot.Constants.Mode;
-import frc.robot.Robot;
 import frc.robot.RobotState;
 import frc.robot.generated.TunerConstants;
 import java.util.concurrent.locks.Lock;
@@ -103,6 +103,7 @@ public class Drive implements Mechanism {
   private final GyroIO gyroIO;
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
+  private final BatteryLogger batteryLogger;
   private final SysIdRoutine sysId;
   private final Alert gyroDisconnectedAlert =
       new Alert(
@@ -127,8 +128,10 @@ public class Drive implements Mechanism {
       ModuleIO flModuleIO,
       ModuleIO frModuleIO,
       ModuleIO blModuleIO,
-      ModuleIO brModuleIO) {
+      ModuleIO brModuleIO,
+      BatteryLogger batteryLogger) {
     this.gyroIO = gyroIO;
+    this.batteryLogger = batteryLogger;
     modules[0] = new Module(flModuleIO, 0, TunerConstants.FrontLeft);
     modules[1] = new Module(frModuleIO, 1, TunerConstants.FrontRight);
     modules[2] = new Module(blModuleIO, 2, TunerConstants.BackLeft);
@@ -240,9 +243,9 @@ public class Drive implements Mechanism {
     for (int i = 0; i < 4; i++) {
       // SUPPLY current, not stator. BatteryLogger converts this to power against battery
       // voltage, and stator current would overstate the draw — badly, at low speed under load.
-      Robot.batteryLogger.reportCurrentUsage(
+      batteryLogger.reportCurrentUsage(
           "Drive/Module" + i + "-Drive", true, modules[i].getDriveSupplyCurrentAmps());
-      Robot.batteryLogger.reportCurrentUsage(
+      batteryLogger.reportCurrentUsage(
           "Drive/Module" + i + "-Turn", true, modules[i].getTurnSupplyCurrentAmps());
 
       hottestMotorCelsius =

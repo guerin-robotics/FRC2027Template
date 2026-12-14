@@ -3,8 +3,8 @@ package frc.robot.subsystems.exampleArm;
 import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Degrees;
 
+import frc.lib.util.BatteryLogger;
 import frc.lib.util.CommandLogger;
-import frc.robot.Robot;
 import frc.robot.subsystems.exampleArm.io.ExampleArmIO;
 import frc.robot.subsystems.exampleArm.io.ExampleArmIOInputsAutoLogged;
 import org.littletonrobotics.junction.Logger;
@@ -68,8 +68,15 @@ public class ExampleArm implements Mechanism {
    */
   private final ExampleArmVisualizer visualizer = new ExampleArmVisualizer();
 
-  public ExampleArm(ExampleArmIO io) {
+  private final BatteryLogger batteryLogger;
+
+  /**
+   * @param io the real, sim or replay IO
+   * @param batteryLogger where {@link #periodic()} reports supply current every loop
+   */
+  public ExampleArm(ExampleArmIO io, BatteryLogger batteryLogger) {
     this.io = io;
+    this.batteryLogger = batteryLogger;
     this.inputs = new ExampleArmIOInputsAutoLogged();
   }
 
@@ -88,7 +95,7 @@ public class ExampleArm implements Mechanism {
     // Supply current, not stator — this feeds a battery-power calculation. In 2026 the drivetrain
     // passed stator current here and every power and energy figure from that season is inflated.
     // See .claude/rules/02-hardware.md.
-    Robot.batteryLogger.reportCurrentUsage(
+    batteryLogger.reportCurrentUsage(
         ExampleArmConstants.NAME, false, inputs.motorSupplyAmps.in(Amps));
 
     // Log the goal alongside the measurement. Without it a log shows the arm at 47 degrees and

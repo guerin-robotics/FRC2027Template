@@ -155,8 +155,8 @@ Then, for each mechanism:
 - [ ] `commands/MyMechanismCommands.java`
 - [ ] Wire real/sim/replay in `RobotContainer` — all three branches
 - [ ] Confirm `Logger.processInputs()` is called in `periodic()`
-- [ ] Confirm `Robot.batteryLogger.reportCurrentUsage()` is called in `periodic()`, with supply
-      current
+- [ ] Confirm `batteryLogger.reportCurrentUsage()` (the `BatteryLogger` passed to its
+      constructor) is called in `periodic()`, with supply current
 - [ ] Register a `FaultMonitor` disconnect condition per device, so a device that drops off the
       bus, reboots mid-match or overheats reaches the pit rather than only the log
 - [ ] If it has no absolute encoder, run its zeroing command (`ExampleLiftCommands.zero()` in the

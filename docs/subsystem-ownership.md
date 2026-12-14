@@ -47,7 +47,7 @@ generated/TunerConstants.java
 - `Drive` calls `RobotState.getInstance().setPoseSupplier()` at construction — the designed wiring point
 - `Vision` calls `drive.addVisionMeasurement()` via a consumer passed at construction
 - `BLineAutos.createBuilder(drive, mirror, preview)` bridges `Drive.getPose` and `Drive.setPose` between [Center/Red](robot-spec.md#field-coordinates) and BLine’s blue-origin frame and passes robot-relative `getChassisSpeeds` and `runVelocity` to the one `FollowPath.Builder` that `RobotContainer` creates
-- `Drive.periodic()` calls `Robot.batteryLogger.reportCurrentUsage()` per module
+- `Drive.periodic()` reports each module's supply current to the `BatteryLogger` passed to its constructor
 
 **High-risk files:** all of them. Drive changes are Level 3+ (see
 `change-classification.md`).

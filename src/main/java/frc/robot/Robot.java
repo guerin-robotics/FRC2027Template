@@ -46,8 +46,8 @@ public class Robot extends LoggedOpModeRobot {
   private final RobotContainer robotContainer;
   private AutoOpMode runningAuto;
 
-  /** Shared battery/energy logger — subsystems call {@code reportCurrentUsage()} each loop. */
-  public static final BatteryLogger batteryLogger = new BatteryLogger();
+  /** Battery and energy logger. Subsystems report their supply current to it each loop. */
+  private final BatteryLogger batteryLogger = new BatteryLogger();
 
   /** Loop-time watchdog. 2026 ran ~30 Hz all season without anyone noticing. */
   private final LoopTimeMonitor loopMonitor = new LoopTimeMonitor();
@@ -94,7 +94,7 @@ public class Robot extends LoggedOpModeRobot {
     PhoenixSignalLogger.configure();
 
     // Instantiate our RobotContainer. This will perform all our button bindings.
-    robotContainer = new RobotContainer();
+    robotContainer = new RobotContainer(batteryLogger);
 
     // Offer the OpModes on the Driver Station: teleop, one autonomous per routine and side, and
     // the utility (characterization) routines.

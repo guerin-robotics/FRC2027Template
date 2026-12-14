@@ -4,8 +4,8 @@ import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.RotationsPerSecond;
 
+import frc.lib.util.BatteryLogger;
 import frc.lib.util.CommandLogger;
-import frc.robot.Robot;
 import frc.robot.subsystems.exampleRoller.io.ExampleRollerIO;
 import frc.robot.subsystems.exampleRoller.io.ExampleRollerIOInputsAutoLogged;
 import org.littletonrobotics.junction.Logger;
@@ -62,8 +62,15 @@ public class ExampleRoller implements Mechanism {
    */
   private boolean closedLoopActive = false;
 
-  public ExampleRoller(ExampleRollerIO io) {
+  private final BatteryLogger batteryLogger;
+
+  /**
+   * @param io the real, sim or replay IO
+   * @param batteryLogger where {@link #periodic()} reports supply current every loop
+   */
+  public ExampleRoller(ExampleRollerIO io, BatteryLogger batteryLogger) {
     this.io = io;
+    this.batteryLogger = batteryLogger;
     this.inputs = new ExampleRollerIOInputsAutoLogged();
   }
 
@@ -82,7 +89,7 @@ public class ExampleRoller implements Mechanism {
     // Supply current, not stator — this feeds a battery-power calculation. In 2026 the drivetrain
     // passed stator current here and every power and energy figure from that season is inflated.
     // See .claude/rules/02-hardware.md.
-    Robot.batteryLogger.reportCurrentUsage(
+    batteryLogger.reportCurrentUsage(
         ExampleRollerConstants.NAME, false, inputs.motorSupplyAmps.in(Amps));
 
     // Log the goal alongside the measurement. Without it a log shows the mechanism at 2000 RPM
