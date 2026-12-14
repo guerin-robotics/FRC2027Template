@@ -102,11 +102,11 @@ removed to keep the suite small.
 
 | Phase | What happens |
 |---|---|
-| Constructor | Configure and start AdvantageKit, construct `RobotContainer`, and register OpModes |
+| Constructor | Configure and start AdvantageKit, register the auto-outcome scheduler listener, construct `RobotContainer`, and register OpModes |
 | `robotPeriodic` | Begin loop timing, refresh alliance, call `RobotContainer.periodic()` for subsystem inputs, run `Scheduler.getDefault().run()`, then log and run diagnostics |
+| `disabledExit` | Every enable, before the OpMode's `start()`: drive brake mode and start hoot logging |
 | `disabledInit` / `disabledPeriodic` | Stop hoot logging and coast the drive after 3 s disabled |
-| OpMode start | Enable drive brake mode and start hoot logging |
-| Autonomous OpMode | Publish preview while selected and disabled, schedule the selected routine on start, and report its duration |
+| Autonomous OpMode | Publish preview while selected and disabled, schedule the selected routine on start, and report its duration to `AutoOutcomeLogger` |
 | Utility OpMode | Schedule the selected characterization command on start and cancel it on exit |
 
 `AllianceFlipUtil.refresh()` must run **before** the scheduler — commands read the cached

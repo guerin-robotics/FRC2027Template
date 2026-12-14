@@ -242,7 +242,8 @@ AdvantageKit's `LoggedOpModeRobot` and `frc.robot.opmodes.OpModes` registers:
 - **Utility** — characterization and SysId routines. Tuning and demo behavior is reachable only here,
   never from Teleoperated or Autonomous.
 
-`Robot.onEnable()` runs from every OpMode's `start()`. Adding an auto means adding a routine to
+`Robot.disabledExit()` does the work every enable needs (brake mode, hoot logging) before any
+OpMode's `start()`, so an OpMode never does it itself. Adding an auto means adding a routine to
 `BLineAutos.all(...)`; `OpModes` registers both sides automatically.
 
 ---
