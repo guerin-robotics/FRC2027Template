@@ -47,7 +47,7 @@ they're listed so you know they're handled, not so you redo them.
 
 - [ ] Assign CAN IDs for all new mechanism motors; comment the bus (`// CANivore` or the assigned Systemcore CAN port)
 - [ ] Zero all CANcoder magnet offsets for pivoting mechanisms
-- [ ] Physically measure every camera position → update `VisionConstants.robotToCameraN`
+- [ ] Physically measure every camera position → update each `VisionConstants.CAMERAS` transform
       (they are identity placeholders right now — vision is meaningless until this is done)
 - [ ] Set camera names in `VisionConstants` to match the coprocessor config
 - [ ] Delete unused cameras from **all three** `RobotContainer` branches (REAL, SIM, REPLAY)
@@ -153,7 +153,8 @@ Then, for each mechanism:
 - [ ] `subsystems/myMechanism/MyMechanismConstants.java`
 - [ ] `subsystems/myMechanism/MyMechanismVisualizer.java` — position mechanisms only
 - [ ] `commands/MyMechanismCommands.java`
-- [ ] Wire real/sim/replay in `RobotContainer` — all three branches
+- [ ] Add its IO to `RobotHardware` and implement it in `RealHardware`, `SimHardware` and
+      `ReplayHardware`; construct the subsystem once in `RobotContainer`
 - [ ] Confirm `Logger.processInputs()` is called in `periodic()`
 - [ ] Confirm `batteryLogger.reportCurrentUsage()` (the `BatteryLogger` passed to its
       constructor) is called in `periodic()`, with supply current
@@ -171,10 +172,10 @@ Then, for each mechanism:
 ## Simulation Readiness
 
 - [ ] **TODO — Vision sim.** Measure the camera mounts and fill in the identity
-      `robotToCameraN` transforms in `VisionConstants`. Update `FieldConstants.aprilTagLayout`
+      transforms in `VisionConstants.CAMERAS`. Update `FieldConstants.aprilTagLayout`
       from the 2026 AprilTag field to the 2027 layout. Vision-sim results are only meaningful
       for the 2027 robot once both are done.
-- [ ] **TODO — Chassis sim.** The `RobotContainer` SIM branch uses `new GyroIO() {}`, so there is
+- [ ] **TODO - Chassis sim.** `SimHardware.gyro()` returns `new GyroIO() {}`, so there is
       no simulated gyro. Restore full-chassis physics and gyro simulation once maple-sim ships
       a 2027 vendordep. See [the deferred maple-sim wiring](deferred/maple-sim/README.md).
 

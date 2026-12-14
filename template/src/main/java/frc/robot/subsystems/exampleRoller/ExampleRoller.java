@@ -65,7 +65,7 @@ public class ExampleRoller implements Mechanism {
   private final BatteryLogger batteryLogger;
 
   /**
-   * @param io the real, sim or replay IO
+   * @param io the real, sim or replay IO, from {@code RobotHardware}
    * @param batteryLogger where {@link #periodic()} reports supply current every loop
    */
   public ExampleRoller(ExampleRollerIO io, BatteryLogger batteryLogger) {

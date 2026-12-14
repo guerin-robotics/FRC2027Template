@@ -18,6 +18,7 @@ import frc.lib.util.MatchMetadataLogger;
 import frc.lib.util.PhoenixSignalLogger;
 import frc.robot.Constants.Mode;
 import frc.robot.generated.TunerConstants;
+import frc.robot.hardware.RobotHardware;
 import frc.robot.opmodes.AutoOpMode;
 import frc.robot.opmodes.OpModes;
 import java.util.List;
@@ -93,8 +94,10 @@ public class Robot extends LoggedOpModeRobot {
     // for why it is not always-on.
     PhoenixSignalLogger.configure();
 
-    // Instantiate our RobotContainer. This will perform all our button bindings.
-    robotContainer = new RobotContainer(batteryLogger);
+    // Build the robot with the IO profile for this mode: real devices, physics sim, or no-op IOs
+    // for log replay.
+    robotContainer =
+        new RobotContainer(RobotHardware.forMode(Constants.currentMode), batteryLogger);
 
     // Offer the OpModes on the Driver Station: teleop, one autonomous per routine and side, and
     // the utility (characterization) routines.

@@ -36,7 +36,7 @@ built from one constant. Swerve devices do not claim; the test covers them.
 
 ### Wiring
 
-**`frc/robot/RobotContainerSmokeTest`** builds a real `RobotContainer` in SIM and asserts the
+**`frc/robot/RobotContainerSmokeTest`** builds a real `RobotContainer` with `SimHardware` and asserts the
 constructor completes, each OpMode routine factory yields a command, `Drive` keeps its `Drive_Joystick`
 default, every default command is named, every BLine `lib_key` a path uses has a
 command bound to it, the auto preview survives an empty selection and a missing path file, and BLine's

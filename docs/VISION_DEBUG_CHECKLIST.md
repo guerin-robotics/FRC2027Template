@@ -5,7 +5,7 @@ Work top to bottom — most vision problems are configuration, not code.
 
 > **Template status:** the *procedure* here is season-agnostic and carries over
 > unchanged. The **camera names in §2 and the transforms in §5 are placeholders**
-> — `VisionConstants.robotToCameraN` are identity transforms until someone
+> - the `VisionConstants.CAMERAS` transforms are identity until someone
 > measures the 2027 robot. Fill both tables in as part of robot build, and update
 > the vendordep version in §1 and the AprilTag layout in §3 and §15.
 
@@ -41,8 +41,9 @@ Code expects these **exact** names (see `VisionConstants.java`):
 
 Rename these in `VisionConstants` to something descriptive of where each camera
 actually sits, then mirror the names here. Delete rows for cameras the 2027 robot
-doesn't have — and remember the count must match in all three `RobotContainer`
-branches (REAL, SIM, REPLAY).
+doesn't have. `VisionConstants.CAMERAS` is the only place the count lives: `RobotContainer`
+builds one IO per entry in every mode, so REAL, SIM and REPLAY always agree. Keep
+`cameraStdDevFactors` the same length.
 
 - [ ] Names in the PhotonVision UI match exactly (case-sensitive, no spaces).
 - [ ] Each physical camera is plugged into the slot its name claims — cover one lens with your hand and confirm the right stream goes dark.
@@ -68,7 +69,7 @@ For each camera in the PhotonVision UI:
 
 ## 5. Camera transform measurement checklist
 
-Transforms live in `VisionConstants.java` (`robotToCamera0..3`), measured from **robot center, floor level** to the **camera lens**, in inches:
+Transforms live in `VisionConstants.java` (each `CAMERAS` entry's `robotToCamera`), measured from **robot center, floor level** to the **camera lens**, in inches:
 
 | Camera    | X (fwd) | Y (left) | Z (up) | Pitch | Yaw |
 |-----------|---------|----------|--------|-------|-----|
@@ -163,7 +164,7 @@ In `VisionConstants.java`:
 
 Preferred (no rewiring): raise that camera's `cameraStdDevFactors` entry to a huge value (e.g., `1e5`) — observations are still logged but effectively ignored by the estimator.
 
-Full disable: in `RobotContainer`, replace its `new VisionIOPhotonVision(...)` with `new VisionIO() {}` (keep 4 IO entries so camera indices and replay stay consistent).
+Full disable: in `RealHardware.camera(...)`, return `new VisionIO() {}` for that camera's name instead of a `VisionIOPhotonVision`. Keep its `CAMERAS` entry so camera indices and replay stay consistent.
 
 ## 15. Pre-competition vision checklist
 

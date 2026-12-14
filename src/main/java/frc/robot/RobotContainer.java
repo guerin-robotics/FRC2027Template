@@ -15,36 +15,30 @@ import frc.robot.autos.AutoPreview;
 import frc.robot.autos.BLineAutos;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.hardware.RobotHardware;
 import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.drive.GyroIO;
-import frc.robot.subsystems.drive.GyroIOPigeon2;
-import frc.robot.subsystems.drive.ModuleIO;
-import frc.robot.subsystems.drive.ModuleIOSim;
-import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.io.VisionIO;
-import frc.robot.subsystems.vision.io.VisionIOPhotonVision;
-import frc.robot.subsystems.vision.io.VisionIOPhotonVisionSim;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.sysid.SysIdRoutine;
-import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
 /**
- * This class is where the bulk of the robot should be declared. Since Command-based is a
- * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
- * periodic methods (other than the scheduler calls). Instead, the structure of the robot (including
- * subsystems, commands, and button mappings) should be declared here.
+ * Builds the robot: every subsystem, the autos, the utility routines and the button bindings.
  *
  * <p><b>This is the wiring layer.</b> It may hold references to every subsystem in order to pass
- * them to commands and compose bindings — that is its job, and the only place in the codebase where
+ * them to commands and compose bindings. That is its job, and the only place in the codebase where
  * that is allowed. It must not contain game logic. If you find yourself writing scoring or state
  * logic here, it belongs in a command factory or in {@link RobotState}.
+ *
+ * <p><b>It never switches on the robot mode.</b> Every IO comes from the {@link RobotHardware}
+ * passed in, which is the real, sim or replay profile. Adding a device means adding a method to
+ * {@code RobotHardware}, and the compiler then requires all three profiles to implement it.
  */
 public class RobotContainer {
   // Subsystems
@@ -67,80 +61,24 @@ public class RobotContainer {
   private boolean mirrorAtAutoStart = false;
 
   /**
-   * The container for the robot. Contains subsystems, OI devices, and commands.
-   *
+   * @param hardware the IO profile for this run: real, sim or replay
    * @param batteryLogger where each subsystem reports its supply current every loop
    */
-  public RobotContainer(BatteryLogger batteryLogger) {
-    switch (Constants.currentMode) {
-      case REAL:
-        // Real robot, instantiate hardware IO implementations
-        drive =
-            new Drive(
-                new GyroIOPigeon2(),
-                new ModuleIOTalonFX(TunerConstants.FrontLeft),
-                new ModuleIOTalonFX(TunerConstants.FrontRight),
-                new ModuleIOTalonFX(TunerConstants.BackLeft),
-                new ModuleIOTalonFX(TunerConstants.BackRight),
-                batteryLogger);
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVision(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
-                new VisionIOPhotonVision(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
-                new VisionIOPhotonVision(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2),
-                new VisionIOPhotonVision(
-                    VisionConstants.camera3Name, VisionConstants.robotToCamera3));
-        break;
-
-      case SIM:
-        // Sim robot, instantiate physics sim IO implementations
-        drive =
-            new Drive(
-                new GyroIO() {},
-                new ModuleIOSim(TunerConstants.FrontLeft),
-                new ModuleIOSim(TunerConstants.FrontRight),
-                new ModuleIOSim(TunerConstants.BackLeft),
-                new ModuleIOSim(TunerConstants.BackRight),
-                batteryLogger);
-        Supplier<Pose2d> simCameraPose = drive::getPose;
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, simCameraPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, simCameraPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, simCameraPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera3Name, VisionConstants.robotToCamera3, simCameraPose));
-        break;
-
-      default:
-        // Replayed robot, disable IO implementations
-        drive =
-            new Drive(
-                new GyroIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                new ModuleIO() {},
-                batteryLogger);
-        // Replay requires one VisionIO per camera so all cameras' logged inputs are replayed.
-        // If you change the camera count, change it in all three branches above.
-        vision =
-            new Vision(
-                drive::addVisionMeasurement,
-                new VisionIO() {},
-                new VisionIO() {},
-                new VisionIO() {},
-                new VisionIO() {});
-        break;
-    }
+  public RobotContainer(RobotHardware hardware, BatteryLogger batteryLogger) {
+    drive =
+        new Drive(
+            hardware.gyro(),
+            hardware.module(TunerConstants.FrontLeft),
+            hardware.module(TunerConstants.FrontRight),
+            hardware.module(TunerConstants.BackLeft),
+            hardware.module(TunerConstants.BackRight),
+            batteryLogger);
+    vision =
+        new Vision(
+            drive::addVisionMeasurement,
+            VisionConstants.CAMERAS.stream()
+                .map(camera -> hardware.camera(camera, drive::getPose))
+                .toArray(VisionIO[]::new));
 
     // ---- Autos ----
     //

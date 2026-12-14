@@ -10,6 +10,7 @@ package frc.robot.subsystems.vision;
 import static org.wpilib.math.util.Units.inchesToMeters;
 
 import frc.lib.util.FieldConstants;
+import java.util.List;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.fields.Field;
 import org.wpilib.math.geometry.Transform3d;
@@ -18,32 +19,33 @@ public class VisionConstants {
   // AprilTag layout — single source of truth lives in FieldConstants.
   public static Field aprilTagLayout = FieldConstants.aprilTagLayout;
 
-  // ---- Camera setup ----
+  // ---- Cameras ----
   //
-  // TODO(2027): rename these to match the names configured on each coprocessor, and
-  // delete any cameras the 2027 robot does not have. The count here must match the
-  // number of VisionIO instances constructed in RobotContainer for ALL THREE modes
-  // (REAL, SIM, REPLAY) — replay needs one VisionIO per camera so every camera's
-  // logged inputs are replayed.
-  public static final String camera0Name = "camera0";
-  public static final String camera1Name = "camera1";
-  public static final String camera2Name = "camera2";
-  public static final String camera3Name = "camera3";
+  // One entry per camera. This list is the only place the camera count lives: RobotContainer
+  // builds one VisionIO per entry in every mode (REAL, SIM, REPLAY), so replay always gets one IO
+  // per logged camera. Keep cameraStdDevFactors below the same length.
+  //
+  // TODO(2027): rename these to match the names configured on each coprocessor, and delete any
+  // cameras the 2027 robot does not have.
+  //
+  // robotToCamera is the transform from robot center (X forward, Y left, Z up) to the camera,
+  // plus rotation (roll, pitch, yaw). Note that in WPILib a camera tilted UPWARD has a NEGATIVE
+  // pitch.
+  //
+  // TODO(2027): MEASURE THE TRANSFORMS ON THE REAL ROBOT. They are identity placeholders. Vision
+  // pose estimates are garbage until these are correct - a 1 inch error in camera position is a
+  // 1 inch error in every pose estimate that camera produces, and a 1° yaw error grows with tag
+  // distance.
 
-  // ---- Camera transforms ----
-  //
-  // Robot-to-camera transform for each camera: translation from robot center (X forward,
-  // Y left, Z up) plus rotation (roll, pitch, yaw). Note that in WPILib a camera tilted
-  // UPWARD has a NEGATIVE pitch.
-  //
-  // TODO(2027): MEASURE THESE ON THE REAL ROBOT. They are identity placeholders. Vision
-  // pose estimates are garbage until these are correct — a 1 inch error in camera
-  // position is a 1 inch error in every pose estimate that camera produces, and a 1°
-  // yaw error grows with tag distance.
-  public static final Transform3d robotToCamera0 = new Transform3d();
-  public static final Transform3d robotToCamera1 = new Transform3d();
-  public static final Transform3d robotToCamera2 = new Transform3d();
-  public static final Transform3d robotToCamera3 = new Transform3d();
+  /** One camera: its coprocessor name and where it sits on the robot. */
+  public record Camera(String name, Transform3d robotToCamera) {}
+
+  public static final List<Camera> CAMERAS =
+      List.of(
+          new Camera("camera0", new Transform3d()),
+          new Camera("camera1", new Transform3d()),
+          new Camera("camera2", new Transform3d()),
+          new Camera("camera3", new Transform3d()));
 
   // ---- Filtering thresholds ----
   //
@@ -110,13 +112,9 @@ public class VisionConstants {
 
   // Logging
   static {
-    Logger.recordOutput("Vision/Camera0/name", VisionConstants.camera0Name);
-    Logger.recordOutput("Vision/Camera0/robot_position", VisionConstants.robotToCamera0);
-    Logger.recordOutput("Vision/Camera1/name", VisionConstants.camera1Name);
-    Logger.recordOutput("Vision/Camera1/robot_position", VisionConstants.robotToCamera1);
-    Logger.recordOutput("Vision/Camera2/name", VisionConstants.camera2Name);
-    Logger.recordOutput("Vision/Camera2/robot_position", VisionConstants.robotToCamera2);
-    Logger.recordOutput("Vision/Camera3/name", VisionConstants.camera3Name);
-    Logger.recordOutput("Vision/Camera3/robot_position", VisionConstants.robotToCamera3);
+    for (int i = 0; i < CAMERAS.size(); i++) {
+      Logger.recordOutput("Vision/Camera" + i + "/name", CAMERAS.get(i).name());
+      Logger.recordOutput("Vision/Camera" + i + "/robot_position", CAMERAS.get(i).robotToCamera());
+    }
   }
 }

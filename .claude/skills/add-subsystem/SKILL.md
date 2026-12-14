@@ -1,6 +1,6 @@
 ---
 name: add-subsystem
-description: Scaffold a new mechanism subsystem end to end — the six files, CAN IDs, setpoints, RobotContainer wiring in all three modes, and operator triggers. Use when adding any new mechanism (intake, elevator, arm, shooter, climber, hood, feeder). Produces code that compiles and runs in sim, with everything unmeasured clearly marked.
+description: Scaffold a new mechanism subsystem end to end - the six files, CAN IDs, setpoints, RobotHardware and RobotContainer wiring, and operator triggers. Use when adding any new mechanism (intake, elevator, arm, shooter, climber, hood, feeder). Produces code that compiles and runs in sim, with everything unmeasured clearly marked.
 ---
 
 # Add a Subsystem
@@ -252,7 +252,7 @@ Non-negotiables, each of which has burned this team or is load-bearing for repla
 
 **Sensors and lights come from `frc/lib/device/`, never a hand-written IO.** A beam break, distance
 sensor, absolute encoder or LED strip is a wrapper the subsystem owns and calls `periodic()` on,
-with its IO chosen per mode in `RobotContainer` exactly like the mechanism's. Its ID goes in
+with its IO chosen per mode by `RobotHardware` exactly like the mechanism's. Its ID goes in
 `Constants.CanIds` or `Constants.DioPorts`, and its `registerFaultMonitors()` is called once. See
 `docs/devices.md`.
 
@@ -284,9 +284,14 @@ needed there, a setpoint was left behind.
 
 ## Step 4 — Wire it up
 
-**`RobotContainer`** — construct in all three branches of the mode switch. The replay
-branch needs an anonymous `<Name>IO() {}`; without it the logged inputs are not replayed
+**`RobotHardware`** - add one method returning `<Name>IO` to `frc/robot/hardware/RobotHardware`
+and implement it in `RealHardware` (`new <Name>IOReal()`), `SimHardware` (`new <Name>IOSim()`) and
+`ReplayHardware` (an anonymous `<Name>IO() {}`). The interface has no default methods, so the build
+fails until all three exist. The replay one matters: without it the logged inputs are not replayed
 and the whole point of AdvantageKit is lost for that mechanism.
+
+**`RobotContainer`** - construct it once, `new <Name>(hardware.<name>(), batteryLogger)`.
+`RobotContainer` never switches on the robot mode.
 
 **`RobotContainer.periodic()`** — call the new mechanism's `periodic()` once each loop
 before the V3 scheduler. This refreshes inputs and records them for replay.

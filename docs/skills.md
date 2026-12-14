@@ -26,7 +26,7 @@ result. A skill proposes; a human confirms. Nothing here replaces the Hard Stops
 | `/add-command` | A new command or binding on an existing mechanism | Yes |
 | `/pid-tune` | Tuning roboRIO-side controllers in sim | Proposes |
 | `/characterize` | kS/kV/kA, wheel radius, SysId → gains, in amps | Proposes |
-| `/camera-calibrate` | `robotToCameraN` transforms | Proposes |
+| `/camera-calibrate` | `VisionConstants.CAMERAS` transforms | Proposes |
 | `/bline-auto` | BLine autos and follower gains | Yes / proposes |
 | `/debug-match-log` | Root cause of a field problem | No |
 | `/loop-timing` | Why the loop is slower than 50 Hz | No |
@@ -77,7 +77,7 @@ depends on it. Provide the log; the skill fits and proposes.
 **Use when:** a camera is added, moved or remounted, vision poses are offset, or at season start
 while the transforms are still identity placeholders.
 
-**In sim:** checks that the camera count and transforms are consumed in all three modes. It cannot
+**In sim:** checks that every `VisionConstants.CAMERAS` entry is consumed. It cannot
 validate a transform — the sim camera uses the same constants and so agrees with itself.
 
 **On the robot:** measure each camera from the robot origin with a tape measure and angle finder,

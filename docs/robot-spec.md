@@ -102,7 +102,7 @@ removed to keep the suite small.
 
 | Phase | What happens |
 |---|---|
-| Constructor | Configure and start AdvantageKit, construct `RobotContainer`, and register OpModes |
+| Constructor | Configure and start AdvantageKit, construct `RobotContainer` with the `RobotHardware` profile for the mode, and register OpModes |
 | `robotPeriodic` | Begin loop timing, refresh alliance, call `RobotContainer.periodic()` for subsystem inputs, run `Scheduler.getDefault().run()`, then log and run diagnostics |
 | `disabledInit` / `disabledPeriodic` | Stop hoot logging and coast the drive after 3 s disabled |
 | OpMode start | Enable drive brake mode and start hoot logging |

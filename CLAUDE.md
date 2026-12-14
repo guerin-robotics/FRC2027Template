@@ -34,7 +34,7 @@ drives anything, these must be revisited:
 | Item | File | What's needed |
 |---|---|---|
 | Swerve CAN IDs, encoder offsets, geometry, gains | `generated/TunerConstants.java` | Regenerate with CTRE Tuner X against the real robot |
-| Camera names and `robotToCameraN` transforms | `subsystems/vision/VisionConstants.java` | Identity placeholders — measure on the real robot |
+| Camera names and transforms (`CAMERAS`) | `subsystems/vision/VisionConstants.java` | Identity placeholders - measure on the real robot |
 | AprilTag layout | `frc/lib/util/FieldConstants.java` | Points at the 2026 field (`Fields.FRC_2026_REBUILT_WELDED`); update when WPILib ships the 2027 field |
 | Field coordinate frame at kickoff | `FieldConstants.java`, `autos/BLineAutos.java` | Check the shipped 2027 layout origin and remove the temporary `setOrigin` shift once it is natively Center/Red. Recheck the frames used by BLine-Lib and BLine Web and update the pose bridge accordingly. See [Field coordinates](docs/robot-spec.md#field-coordinates) |
 | Systemcore CAN buses | `Constants.CanIds` | `MECHANISM_BUS_A` / `MECHANISM_BUS_B` are placeholders on `CAN_S0` / `CAN_S1`; decide which devices sit on which bus and record it in `docs/hardware-layout.md` |
@@ -207,7 +207,7 @@ Team skills (slash commands) are in `.claude/skills/`:
 - `/bline-auto` — create a BLine auto (author blue-left, wire, preview) or tune the path follower
 - `/add-command` — add a command or binding to an existing mechanism, following the factory, timeout and Triggers rules
 - `/characterize` — characterization to gains, in **amps** (TorqueCurrentFOC); proposes, user confirms
-- `/camera-calibrate` — measure and verify `robotToCameraN` from logged tag observations
+- `/camera-calibrate` - measure and verify the `VisionConstants.CAMERAS` transforms from logged tag observations
 - `/loop-timing` — find what is pushing the loop past 50 Hz
 - `/brownout-analysis` — attribute battery sags to mechanisms from a log; never raises a limit
 - `/port-commands-v3` — the V2 → V3 port procedure. **The V3 port is done**; keep it as the reference for what changed and for porting any code copied in from a V2 repo, gated on `processInputs()` still running
