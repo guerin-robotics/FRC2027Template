@@ -28,6 +28,10 @@ the removed `org.wpilib.math.util.Units` class. AdvantageKit alpha-7 calls
 `DriverStationBackend` methods that Beta 1 moved to `RobotState`, so it can fail at startup.
 Do not edit a manifest to bypass the check.
 
+If WPILib VS Code offers to import the project, the folder is on an alpha branch such as `main`.
+Cancel and open the Beta 1 branch. The importer replaces `build.gradle` (dropping AdvantageKit,
+Lombok and Spotless), deletes most vendor manifests and keeps the old `setOrigin` tag shift.
+
 - Install the four published Beta 1 vendor manifests as they become available.
 - With Beta 1 AdvantageKit, rename the `Robot.disabledInit` override to `disabledStart`.
   WPILib renamed mode `Init` and `Exit` hooks to `Start` and `End`.
