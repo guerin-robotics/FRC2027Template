@@ -1,6 +1,6 @@
 package frc.robot.autos;
 
-import static org.wpilib.math.util.Units.metersToInches;
+import static org.wpilib.math.util.UnitConversions.metersToInches;
 
 import bline.path.Path;
 import frc.robot.Constants;

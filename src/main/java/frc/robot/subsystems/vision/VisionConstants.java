@@ -7,7 +7,7 @@
 
 package frc.robot.subsystems.vision;
 
-import static org.wpilib.math.util.Units.inchesToMeters;
+import static org.wpilib.math.util.UnitConversions.inchesToMeters;
 
 import frc.lib.util.FieldConstants;
 import org.littletonrobotics.junction.Logger;

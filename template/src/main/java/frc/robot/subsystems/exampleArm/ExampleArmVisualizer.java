@@ -6,7 +6,7 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
@@ -171,7 +171,7 @@ public class ExampleArmVisualizer {
                 new Rotation3d(
                     0.0,
                     ExampleArmConstants.Visualization.PITCH_SIGN
-                        * Units.degreesToRadians(measuredDegrees),
+                        * UnitConversions.degreesToRadians(measuredDegrees),
                     0.0))));
   }
 

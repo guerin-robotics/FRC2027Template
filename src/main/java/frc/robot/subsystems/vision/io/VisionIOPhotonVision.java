@@ -51,8 +51,7 @@ public class VisionIOPhotonVision implements VisionIO {
     // Create a PhotonPoseEstimator using the non-deprecated 2-arg constructor.
     // We call estimateCoprocMultiTagPose() and estimateLowestAmbiguityPose()
     // individually below instead of relying on the deprecated strategy-based update().
-    // The single-tag solve uses centered tag poses. The coprocessor multi-tag solve
-    // arrives in the layout's native frame and the estimator applies the origin.
+    // Both solves use Center/Red when the coprocessor uses the matching field layout.
     this.poseEstimator = new PhotonPoseEstimator(aprilTagLayout, robotToCamera);
   }
 

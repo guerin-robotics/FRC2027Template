@@ -2,7 +2,7 @@ package frc.lib.util;
 
 import java.util.function.IntFunction;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * The motors this team uses, and the arithmetic for turning one into a mechanism's theoretical top
@@ -64,7 +64,7 @@ public enum MotorSpecs {
   MotorSpecs(IntFunction<DCMotor> factory) {
     this.factory = factory;
     this.single = factory.apply(1);
-    this.freeSpeedRpm = Units.radiansPerSecondToRotationsPerMinute(single.freeSpeed);
+    this.freeSpeedRpm = UnitConversions.radiansPerSecondToRotationsPerMinute(single.freeSpeed);
   }
 
   /**

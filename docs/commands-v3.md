@@ -5,10 +5,11 @@
 > jar, not from memory). `.claude/rules/03-commands.md` was rewritten from this document in the
 > same change and is now the rule to follow; this file is the design record — why each rule became
 > what it did — and the list of alpha-8 differences from the alpha-7 text it was first written
-> against. Re-diff the signatures at beta.
+> against. The robot and test sources compile against Beta 1. Re-diff V3 behavior and run the
+> scheduler tests once the vendor updates unblock Gradle.
 >
-> **Nothing here has run on Systemcore hardware.** It has been built and unit-tested on a desktop,
-> and the V3 scheduler has run against `Drive` and a BLine `FollowPath` in `RobotContainerSmokeTest`.
+> **Nothing here has run on Systemcore hardware.** The alpha-8 port built and passed its desktop tests.
+> On alpha-8 the V3 scheduler ran against `Drive` and a BLine `FollowPath` in `RobotContainerSmokeTest`.
 
 ## What alpha-8 changed from the alpha-7 text
 

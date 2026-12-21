@@ -13,7 +13,7 @@
 > the rest of the AI workflow work — see `docs/ai-development-handbook.md` §7.
 
 **Status:** template skeleton — not yet a description of any robot
-**Last updated:** Commands V3 alpha migration
+**Last updated:** WPILib 2027 Beta 1 migration
 
 ---
 
@@ -36,7 +36,7 @@ existed, not just what it did. It is worth the half hour.
 
 | Layer | Choice |
 |---|---|
-| Framework | WPILib 2027.0.0-alpha-8 on Systemcore |
+| Framework | WPILib 2027 Beta 1 on Systemcore |
 | Logging / replay | AdvantageKit (`LoggedOpModeRobot`, IO layer, `@AutoLog`) |
 | Motor control | CTRE Phoenix 6 (TalonFX, TalonFXS, CANcoder, Pigeon2) |
 | Vision | PhotonVision over NetworkTables |
@@ -184,11 +184,10 @@ Author targets from the red perspective and call `AllianceFlipUtil.apply` for bl
 `(x, y, heading) → (−x, −y, heading + π)`. Field bounds are ±half the field length and
 width. Drive includes its existing off-field alert margin.
 
-The installed WPILib 2027 alpha-8 `Field` documentation still specifies the blue-wall-right
-origin. `FieldConstants` shifts the supplied layout with `setOrigin`. In both directions
-between the supplied blue-origin frame and Center/Red, the transform is
-`(L/2 − x, W/2 − y, heading + π)` using the official layout dimensions. Review the
-shift when the 2027 layout ships and remove it if the native layout is already Center/Red.
+WPILib 2027 Beta 1 ships the AprilTag layout in Center/Red. `FieldConstants` loads it
+directly, and PhotonVision uses the same frame when the coprocessor uses a matching layout.
+The blue-corner conversion in either direction is `(L/2 − x, W/2 − y, heading + π)`
+using the official layout dimensions.
 
 BLine Web and BLine-Lib currently use the blue-origin frame. The builder converts the
 Drive pose into BLine's frame and converts path-start resets and geometry logs back to

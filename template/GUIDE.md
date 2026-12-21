@@ -479,7 +479,7 @@ mechanism values before they can be copied into robot code. A plain `./gradlew b
 regular robot tests.
 
 The smoke tests step the roller, arm and lift IOSim at 20 ms with fixture PID gains. They check
-setpoint convergence, duty-cycle-scaled supply current, zero torque current, both position limits,
+setpoint convergence, modeled battery supply current, zero torque current, both position limits,
 and the lift's reported position before and after zeroing.
 
 [GainSweepTest](src/test/java/frc/robot/scaffold/GainSweepTest.java) has a runnable roller example.

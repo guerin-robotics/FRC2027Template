@@ -29,7 +29,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.Timer;
 import org.wpilib.util.Alert;
 
@@ -564,7 +564,7 @@ public class DriveCommands {
                       "	Wheel Radius: "
                           + formatter.format(wheelRadius)
                           + " meters, "
-                          + formatter.format(Units.metersToInches(wheelRadius))
+                          + formatter.format(UnitConversions.metersToInches(wheelRadius))
                           + " inches");
                 })
             .named("Drive_WheelRadiusMeasure");

@@ -11,7 +11,7 @@ import frc.robot.subsystems.exampleArm.ExampleArmConstants;
 import org.wpilib.math.controller.ArmFeedforward;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Voltage;
@@ -58,13 +58,13 @@ public class ExampleArmIOSim implements ExampleArmIO {
    * mechanism, so the physics uses the measurement rather than any later estimate.
    */
   private static final double GRAVITY_FRAME_OFFSET_RADIANS =
-      Units.degreesToRadians(ExampleArmConstants.GRAVITY_HORIZONTAL_OFFSET_DEGREES);
+      UnitConversions.degreesToRadians(ExampleArmConstants.GRAVITY_HORIZONTAL_OFFSET_DEGREES);
 
   // The starting angle and both travel bounds cross into the sim's gravity frame here; every angle
   // read back out crosses back through mechanismRadians().
   private final SingleJointedArmSim sim =
       new SingleJointedArmSim(
-          Models.singleJointedArmFromPhysicalConstants(
+          Models.angularPositionFromPhysicalConstants(
               ExampleArmConstants.Sim.MOTOR,
               SingleJointedArmSim.estimateMOI(
                   ExampleArmConstants.Sim.ARM_LENGTH_METERS, ExampleArmConstants.Sim.ARM_MASS_KG),
@@ -72,12 +72,12 @@ public class ExampleArmIOSim implements ExampleArmIO {
           ExampleArmConstants.Sim.MOTOR,
           ExampleArmConstants.GEAR_RATIO,
           ExampleArmConstants.Sim.ARM_LENGTH_METERS,
-          Units.degreesToRadians(ExampleArmConstants.REVERSE_SOFT_LIMIT_DEGREES)
+          UnitConversions.degreesToRadians(ExampleArmConstants.REVERSE_SOFT_LIMIT_DEGREES)
               + GRAVITY_FRAME_OFFSET_RADIANS,
-          Units.degreesToRadians(ExampleArmConstants.FORWARD_SOFT_LIMIT_DEGREES)
+          UnitConversions.degreesToRadians(ExampleArmConstants.FORWARD_SOFT_LIMIT_DEGREES)
               + GRAVITY_FRAME_OFFSET_RADIANS,
           ExampleArmConstants.Sim.SIMULATE_GRAVITY,
-          Units.degreesToRadians(ExampleArmConstants.Sim.STARTING_ANGLE_DEGREES)
+          UnitConversions.degreesToRadians(ExampleArmConstants.Sim.STARTING_ANGLE_DEGREES)
               + GRAVITY_FRAME_OFFSET_RADIANS);
 
   private final PIDController controller;
@@ -112,12 +112,9 @@ public class ExampleArmIOSim implements ExampleArmIO {
 
   /** Goal in mechanism radians, matching the units the sim and the feedforward work in. */
   private double goalRadians =
-      Units.degreesToRadians(ExampleArmConstants.Sim.STARTING_ANGLE_DEGREES);
+      UnitConversions.degreesToRadians(ExampleArmConstants.Sim.STARTING_ANGLE_DEGREES);
 
   private double appliedVolts = 0.0;
-
-  /** Bus voltage used to turn simulated stator current into supply current. */
-  private static final double NOMINAL_BUS_VOLTS = 12.0;
 
   @Override
   public void updateInputs(ExampleArmIOInputs inputs) {
@@ -128,7 +125,8 @@ public class ExampleArmIOSim implements ExampleArmIO {
       // sim and hardware disagreeing about where gravity peaks.
       double angleFromHorizontalRadians =
           mechanismRadians()
-              + Units.degreesToRadians(ExampleArmConstants.GRAVITY_HORIZONTAL_OFFSET_DEGREES);
+              + UnitConversions.degreesToRadians(
+                  ExampleArmConstants.GRAVITY_HORIZONTAL_OFFSET_DEGREES);
 
       appliedVolts =
           feedforward.calculate(angleFromHorizontalRadians, 0.0)
@@ -151,20 +149,13 @@ public class ExampleArmIOSim implements ExampleArmIO {
     inputs.motorVelocity = RadiansPerSecond.of(sim.getVelocity());
     inputs.encoderAbsolutePosition = Radians.of(mechanismRadians());
     inputs.encoderMagnetHealth = 3; // green — sim has no magnet to mount badly
-    // WPILib models winding (stator) current. Supply current is what the battery sees, which under
-    // PWM is stator scaled by duty cycle, |applied| / bus voltage. Reporting stator as supply
-    // overstates battery draw exactly when the mechanism works hardest — the 2026 mistake in
-    // .claude/rules/02-hardware.md — and that number feeds BatteryLogger. An estimate, not a model
-    // of the Talon, but the right quantity.
-    double statorAmps = sim.getCurrentDraw();
-    inputs.motorStatorAmps = Amps.of(statorAmps);
-    inputs.motorSupplyAmps =
-        Amps.of(Math.abs(statorAmps) * Math.abs(appliedVolts) / NOMINAL_BUS_VOLTS);
+    inputs.motorStatorAmps = Amps.of(sim.getMotorCurrent());
+    inputs.motorSupplyAmps = Amps.of(Math.abs(sim.getSupplyCurrent()));
     inputs.motorTemperature = Celsius.of(25.0);
 
-    inputs.closedLoopReference = closedLoop ? Units.radiansToRotations(goalRadians) : 0.0;
+    inputs.closedLoopReference = closedLoop ? UnitConversions.radiansToRotations(goalRadians) : 0.0;
     inputs.closedLoopError =
-        closedLoop ? Units.radiansToRotations(goalRadians - mechanismRadians()) : 0.0;
+        closedLoop ? UnitConversions.radiansToRotations(goalRadians - mechanismRadians()) : 0.0;
 
     // Leave motorTorqueCurrentAmps at zero. WPILib sim models total current draw, not the
     // torque-producing component a FOC controller commands, so anything written here would be
@@ -200,7 +191,7 @@ public class ExampleArmIOSim implements ExampleArmIO {
    * not exist on hardware.
    */
   public Angle getSimulatedPosition() {
-    return Rotations.of(Units.radiansToRotations(mechanismRadians()));
+    return Rotations.of(UnitConversions.radiansToRotations(mechanismRadians()));
   }
 
   /** The sim's angle, crossed back out of its gravity frame into the mechanism's. */

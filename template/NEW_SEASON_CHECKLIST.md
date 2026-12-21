@@ -18,15 +18,15 @@ they're listed so you know they're handled, not so you redo them.
 - [ ] Verify team number in `.wpilib/wpilib_preferences.json`
 - [ ] Configure `tools/log-sync` with the 2027 team-number IP and **verify one upload
       actually works** — do this at season start, not the night before an event
-- [x] Port to WPILib 2027 alpha and Commands V3. See the [migration notes](../docs/2027-migration.md)
+- [x] Port to WPILib 2027 and Commands V3. See the [migration notes](../docs/2027-migration.md)
       for pinned vendor dependencies and the [command guide](../docs/commands-v3.md) for V3 patterns.
-- [ ] Re-run the desktop build after changing dependencies and complete Systemcore bring-up
+- [ ] Run the desktop build after the four Beta 1 vendor updates and complete Systemcore bring-up
 - [ ] Update `FieldConstants.aprilTagLayout` to the 2027 field as soon as WPILib ships it
 
 ## Kickoff Week — Game Modeling
 
 - [ ] When the 2027 field ships, check the native WPILib origin before updating `FieldConstants`.
-      Remove its temporary `setOrigin` shift if the 2027 layout is already Center/Red. Recheck
+      Confirm the new layout uses Center/Red, as the Beta 1 layout does. Recheck
       BLine-Lib and BLine Web's frames and dimensions, then verify the pose bridge and preview
       for both alliances before the first deploy.
 - [ ] When BLine releases more 2027 support (e.g. a Center/Red field), decide whether to keep

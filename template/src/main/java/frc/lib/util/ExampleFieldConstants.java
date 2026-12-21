@@ -4,7 +4,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Worked example of the pattern 6328 (Mechanical Advantage) rebuilds every season in their real
@@ -70,10 +70,10 @@ public class ExampleFieldConstants {
   private static final int FACE_COUNT = 4;
 
   /** Lateral offset from a face's center to its left/right scoring position, in meters. */
-  private static final double SIDE_OFFSET_METERS = Units.inchesToMeters(6.5);
+  private static final double SIDE_OFFSET_METERS = UnitConversions.inchesToMeters(6.5);
 
   /** How far in front of the face the robot's scoring pose sits, in meters. */
-  private static final double STANDOFF_METERS = Units.inchesToMeters(18.0);
+  private static final double STANDOFF_METERS = UnitConversions.inchesToMeters(18.0);
 
   /** Which side of a face to score on — mirrors 6328's left/right branch convention. */
   public enum Side {

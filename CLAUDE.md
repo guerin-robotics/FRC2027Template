@@ -9,9 +9,10 @@
 You are assisting an FRC robotics team that competed at Worlds.
 
 This repository is the **2027 season template**, carried over from the 2026 competition
-robot (`Rebuilt2026`) and **ported to the 2027 platform: WPILib 2027 alpha-8, Commands V3, Java 25,
-Systemcore** (branch `feature/2027-v3` until merged). It is alpha software that has been built and
-unit-tested on a desktop only — nothing has run on Systemcore hardware. It contains the drivetrain, vision, and supporting infrastructure —
+robot (`Rebuilt2026`) and ported to **WPILib 2027 Beta 1, Commands V3, Java 25, and Systemcore**.
+Gradle verification is blocked by four legacy vendor manifests. Systemcore hardware verification
+is pending. See the [Beta 1 migration notes](docs/2027-migration.md#beta-1).
+The template contains the drivetrain, vision, and supporting infrastructure —
 the parts that are not game-specific — with every 2026 mechanism and every piece of 2026
 game logic removed.
 
@@ -36,7 +37,7 @@ drives anything, these must be revisited:
 | Swerve CAN IDs, encoder offsets, geometry, gains | `generated/TunerConstants.java` | Regenerate with CTRE Tuner X against the real robot |
 | Camera names and `robotToCameraN` transforms | `subsystems/vision/VisionConstants.java` | Identity placeholders — measure on the real robot |
 | AprilTag layout | `frc/lib/util/FieldConstants.java` | Points at the 2026 field (`Fields.FRC_2026_REBUILT_WELDED`); update when WPILib ships the 2027 field |
-| Field coordinate frame at kickoff | `FieldConstants.java`, `autos/BLineAutos.java` | Check the shipped 2027 layout origin and remove the temporary `setOrigin` shift once it is natively Center/Red. Recheck the frames used by BLine-Lib and BLine Web and update the pose bridge accordingly. See [Field coordinates](docs/robot-spec.md#field-coordinates) |
+| Field coordinate frame at kickoff | `FieldConstants.java`, `autos/BLineAutos.java` | Confirm the shipped 2027 layout uses Center/Red. Recheck the frames used by BLine-Lib and BLine Web and update the pose bridge accordingly. See [Field coordinates](docs/robot-spec.md#field-coordinates) |
 | Systemcore CAN buses | `Constants.CanIds` | `MECHANISM_BUS_A` / `MECHANISM_BUS_B` are placeholders on `CAN_S0` / `CAN_S1`; decide which devices sit on which bus and record it in `docs/hardware-layout.md` |
 | `TunerConstants` must be a 2027 regeneration | `generated/TunerConstants.java` | Only the imports, `new CANBus("Canivore")` and `withNetwork(kCANBus)` were hand-edited to compile against Phoenix 26.70; the values are still the 2026 robot's. Regenerate with Tuner X 2027 — never hand-edit a value |
 | JVM heap / GC flags | `build.gradle` | The RIO 2 flags were dropped for Systemcore, not carried over — measure loop timing on hardware, then set them (`.claude/rules/04-build.md`) |

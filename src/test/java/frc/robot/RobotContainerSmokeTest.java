@@ -42,7 +42,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.simulation.DriverStationSim;
-import org.wpilib.simulation.RoboRioSim;
+import org.wpilib.simulation.SystemcoreSim;
 
 /**
  * Builds a real {@link RobotContainer} and asserts the wiring came out intact.
@@ -82,7 +82,7 @@ class RobotContainerSmokeTest {
     // right here if HAL.initialize returns false. An `assert` statement is skipped entirely
     // without -ea, which would skip the initialization and fail later inside the HAL instead.
     assertTrue(HAL.initialize(), "HAL failed to initialize; sim-backed tests cannot run");
-    RoboRioSim.setVInVoltage(12.0);
+    SystemcoreSim.setVInVoltage(12.0);
     DriverStationSim.setEnabled(false);
 
     // Declare both controllers present. configureButtonBindings() polls flight-stick buttons

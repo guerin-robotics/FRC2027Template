@@ -7,11 +7,9 @@
 # `java-version` below must agree with `sourceCompatibility` in build.gradle — otherwise CI goes
 # green while a real deploy fails.
 #
-# UNVERIFIED (2027 alpha): this workflow has not run against GradleRIO 2027. Locally the build
-# resolves the plugin and the wpilib maven artifacts from a WPILib 2027 install (the
-# `wpilib/2027_alpha7` folder, see settings.gradle) that a CI runner does not have. If the first
-# run fails on plugin or artifact resolution, fix the resolution (a maven repository for the alpha
-# artifacts) — do not weaken this workflow.
+# GradleRIO Beta 1 rejects four legacy vendor manifests. Once compatible manifests ship,
+# verify plugin and artifact resolution on CI, where the local WPILib 2027 install used by
+# settings.gradle is unavailable.
 name: Build
 
 on:

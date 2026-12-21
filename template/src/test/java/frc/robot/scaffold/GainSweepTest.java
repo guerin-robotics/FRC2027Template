@@ -14,7 +14,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.controller.PIDController;
-import org.wpilib.simulation.RoboRioSim;
+import org.wpilib.simulation.SystemcoreSim;
 
 /** Step-response harness adapted from the 2026 gain sweep. */
 class GainSweepTest {
@@ -26,7 +26,7 @@ class GainSweepTest {
   @BeforeAll
   static void initializeHal() {
     assertTrue(HAL.initialize(), "HAL failed to initialize");
-    RoboRioSim.setVInVoltage(12.0);
+    SystemcoreSim.setVInVoltage(12.0);
   }
 
   @Test

@@ -3,7 +3,6 @@ package frc.robot.subsystems.vision;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import frc.lib.util.FieldConstants;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.photonvision.PhotonCamera;
@@ -35,9 +34,7 @@ class PhotonVisionFieldFrameTest {
                         layout.getTagPose(id).orElseThrow(), TargetModel.kAprilTag36h11, id))
             .toList();
     try (var camera = new PhotonCamera("field-frame-test");
-        var sim =
-            new PhotonCameraSim(
-                camera, SimCameraProperties.PERFECT_90DEG(), FieldConstants.loadNativeField())) {
+        var sim = new PhotonCameraSim(camera, SimCameraProperties.PERFECT_90DEG(), layout)) {
       sim.enableRawStream(false);
       sim.enableProcessedStream(false);
       var single = sim.process(0.0, cameraPose, targets.subList(0, 1));

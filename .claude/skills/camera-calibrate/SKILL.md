@@ -36,7 +36,7 @@ In WPILib a camera tilted **upward has NEGATIVE pitch**.
 
 **Start from CAD.** Read the camera pose from the robot CAD: origin at the center of the frame at
 floor level, to the lens, plus the mounting angles. Record each in inches and degrees, then convert in
-code with `Units.inchesToMeters` / `Units.degreesToRadians`. CAD is the value that goes in
+code with `UnitConversions.inchesToMeters` / `UnitConversions.degreesToRadians`. CAD is the value that goes in
 `VisionConstants`. Use a tape measure and angle finder on the real robot only to spot-check CAD
 against what was actually built.
 

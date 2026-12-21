@@ -15,22 +15,12 @@ import org.wpilib.simulation.DriverStationSim;
 class FieldFrameTest {
   @Test
   void knownTagPoseIsRelativeToTheCenteredRedOrigin() {
-    var nativeField = FieldConstants.loadNativeField();
-    Pose3d original = nativeField.getTagPose(1).orElseThrow();
-    Pose3d centered = FieldConstants.aprilTagLayout.getTagPose(1).orElseThrow();
-
-    assertEquals(nativeField.getFieldLength() / 2.0 - original.getX(), centered.getX(), 1e-9);
-    assertEquals(nativeField.getFieldWidth() / 2.0 - original.getY(), centered.getY(), 1e-9);
-    assertEquals(original.getZ(), centered.getZ(), 1e-9);
-    assertEquals(
-        0.0,
-        centered
-            .toPose2d()
-            .getRotation()
-            .minus(original.toPose2d().getRotation())
-            .minus(Rotation2d.PI)
-            .getRadians(),
-        1e-9);
+    // Absolute Center/Red pose of tag 1 on the 2026 Rebuilt welded field.
+    Pose3d tag = FieldConstants.aprilTagLayout.getTagPose(1).orElseThrow();
+    assertEquals(-3.6075, tag.getX(), 1e-4);
+    assertEquals(-3.3903, tag.getY(), 1e-4);
+    assertEquals(0.889, tag.getZ(), 1e-4);
+    assertEquals(0.0, tag.toPose2d().getRotation().getRadians(), 1e-9);
   }
 
   @Test

@@ -121,12 +121,14 @@ The full event-day version of this lives in
 
 ## Toolchain, Deploy Target and JVM Options
 
-**Toolchain (2027 alpha):** GradleRIO `2027.0.0-alpha-8` (plugin id `org.wpilib.GradleRIO`),
-**Gradle 9.4.1**, **Java 25**. The WPILib 2027 install lives in `C:\Users\Public\wpilib\2027_alpha7`
-(its folder name predates alpha-8); `settings.gradle` and `.wpilib/wpilib_preferences.json` point
-there. Run Gradle with `JAVA_HOME` on a JDK 25 — Gradle 8 cannot run on it.
+**Toolchain (2027 Beta 1)** uses GradleRIO `2027.1-1.0-beta` (plugin id `org.wpilib.GradleRIO`),
+Gradle 9.4.1 and Java 25. Set `JAVA_HOME` to a JDK 25. `settings.gradle` looks up the install
+under `C:\Users\Public\wpilib\2027` on Windows, `~/wpilib/2027` on macOS and
+`$XDG_DATA_HOME/wpilib/2027` on Linux, with `~/.local/share` as the Linux data directory fallback.
+The project version is `2027.1-1`. Four legacy vendor manifests currently block Gradle
+configuration. See the [Beta 1 migration notes](../../docs/2027-migration.md#beta-1).
 
-**Deploy target:** `systemcore` (`getTargetTypeClass('SystemCore')`, `WPILibJavaArtifact`), deploying
+**Deploy target:** `systemcore` (`getTargetTypeClass('Systemcore')`, `WPILibJavaArtifact`), deploying
 `src/main/deploy` to `/home/systemcore/deploy`. The roboRIO is gone; the JNI configurations are
 `systemcoreDebug` / `systemcoreRelease`, and the main class is wired with the `application` plugin.
 

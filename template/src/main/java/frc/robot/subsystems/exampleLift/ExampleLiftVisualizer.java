@@ -6,7 +6,7 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Translation3d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
@@ -155,7 +155,7 @@ public class ExampleLiftVisualizer {
         ExampleLiftConstants.NAME + "/Visualizer/Pose3d",
         new Pose3d(
             ExampleLiftConstants.Visualization.CARRIAGE_OFFSET.plus(
-                new Translation3d(0.0, 0.0, Units.inchesToMeters(measuredInches))),
+                new Translation3d(0.0, 0.0, UnitConversions.inchesToMeters(measuredInches))),
             ExampleLiftConstants.Visualization.CARRIAGE_ROTATION));
   }
 

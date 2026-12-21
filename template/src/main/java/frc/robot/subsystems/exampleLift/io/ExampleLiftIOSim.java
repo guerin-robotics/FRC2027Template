@@ -11,7 +11,7 @@ import frc.robot.subsystems.exampleLift.ExampleLiftConstants;
 import org.wpilib.math.controller.ElevatorFeedforward;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.ElevatorSim;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Voltage;
@@ -63,20 +63,21 @@ public class ExampleLiftIOSim implements ExampleLiftIO {
    * drum rotation behaves, as far as the model is concerned, like a drum of twice the radius.
    */
   private static final double EFFECTIVE_DRUM_RADIUS_METERS =
-      Units.inchesToMeters(ExampleLiftConstants.TRAVEL_PER_ROTATION.in(Inches)) / (2.0 * Math.PI);
+      UnitConversions.inchesToMeters(ExampleLiftConstants.TRAVEL_PER_ROTATION.in(Inches))
+          / (2.0 * Math.PI);
 
   private final ElevatorSim sim =
       new ElevatorSim(
-          Models.elevatorFromPhysicalConstants(
+          Models.linearPositionFromPhysicalConstants(
               ExampleLiftConstants.Sim.MOTOR,
               ExampleLiftConstants.Sim.CARRIAGE_MASS_KG,
               EFFECTIVE_DRUM_RADIUS_METERS,
               ExampleLiftConstants.GEAR_RATIO),
           ExampleLiftConstants.Sim.MOTOR,
-          Units.inchesToMeters(ExampleLiftConstants.MIN_TRAVEL_INCHES),
-          Units.inchesToMeters(ExampleLiftConstants.MAX_TRAVEL_INCHES),
+          UnitConversions.inchesToMeters(ExampleLiftConstants.MIN_TRAVEL_INCHES),
+          UnitConversions.inchesToMeters(ExampleLiftConstants.MAX_TRAVEL_INCHES),
           ExampleLiftConstants.Sim.SIMULATE_GRAVITY,
-          Units.inchesToMeters(ExampleLiftConstants.MIN_TRAVEL_INCHES));
+          UnitConversions.inchesToMeters(ExampleLiftConstants.MIN_TRAVEL_INCHES));
 
   private final PIDController controller;
 
@@ -109,12 +110,10 @@ public class ExampleLiftIOSim implements ExampleLiftIO {
   private boolean closedLoop = false;
 
   /** Goal in carriage meters, matching the units the sim and the feedforward work in. */
-  private double goalMeters = Units.inchesToMeters(ExampleLiftConstants.MIN_TRAVEL_INCHES);
+  private double goalMeters =
+      UnitConversions.inchesToMeters(ExampleLiftConstants.MIN_TRAVEL_INCHES);
 
   private double appliedVolts = 0.0;
-
-  /** Bus voltage used to turn simulated stator current into supply current. */
-  private static final double NOMINAL_BUS_VOLTS = 12.0;
 
   /**
    * Offset applied to the reported position, in meters.
@@ -152,15 +151,8 @@ public class ExampleLiftIOSim implements ExampleLiftIO {
     inputs.motorVoltage = Volts.of(appliedVolts);
     inputs.motorPosition = Rotations.of(metersToRotations(reportedMeters()));
     inputs.motorVelocity = RotationsPerSecond.of(metersToRotations(sim.getVelocity()));
-    // WPILib models winding (stator) current. Supply current is what the battery sees, which under
-    // PWM is stator scaled by duty cycle, |applied| / bus voltage. Reporting stator as supply
-    // overstates battery draw exactly when the mechanism works hardest — the 2026 mistake in
-    // .claude/rules/02-hardware.md — and that number feeds BatteryLogger. An estimate, not a model
-    // of the Talon, but the right quantity.
-    double statorAmps = sim.getCurrentDraw();
-    inputs.motorStatorAmps = Amps.of(statorAmps);
-    inputs.motorSupplyAmps =
-        Amps.of(Math.abs(statorAmps) * Math.abs(appliedVolts) / NOMINAL_BUS_VOLTS);
+    inputs.motorStatorAmps = Amps.of(sim.getMotorCurrent());
+    inputs.motorSupplyAmps = Amps.of(Math.abs(sim.getSupplyCurrent()));
     inputs.motorTemperature = Celsius.of(25.0);
 
     inputs.closedLoopReference = closedLoop ? metersToRotations(goalMeters) : 0.0;
@@ -216,11 +208,11 @@ public class ExampleLiftIOSim implements ExampleLiftIO {
 
   /** Carriage meters to drum rotations, honouring drum diameter and stage count. */
   private static double metersToRotations(double meters) {
-    return ExampleLiftConstants.inchesToRotations(Units.metersToInches(meters));
+    return ExampleLiftConstants.inchesToRotations(UnitConversions.metersToInches(meters));
   }
 
   /** Drum rotations back to carriage meters. */
   private static double rotationsToMeters(double rotations) {
-    return Units.inchesToMeters(ExampleLiftConstants.rotationsToInches(rotations));
+    return UnitConversions.inchesToMeters(ExampleLiftConstants.rotationsToInches(rotations));
   }
 }

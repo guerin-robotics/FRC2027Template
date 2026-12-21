@@ -1,11 +1,9 @@
 # WPILib 2027 / Commands V3 Migration
 
-> **Status: ported on branch `feature/2027-v3`; desktop-verified only.** The code is on WPILib
-> **2027.0.0-alpha-8** (GradleRIO `org.wpilib.GradleRIO`), Gradle 9.4.1, Java 25, `org.wpilib`
-> imports, Commands **V3**, and a Systemcore deploy target. `./gradlew build` (format check,
-> compile, 30 tests) passes on a desktop. **Nothing has run on Systemcore hardware, nothing has run
-> against a real CAN bus. The integration PR passed its first GitHub Actions build.** This document keeps the audit and records what the
-> port actually found.
+> **Status** — The template targets WPILib **2027.1-1.0-beta** with Gradle 9.4.1, Java 25,
+> Commands V3, and a Systemcore deploy target. Four vendor manifests block Gradle configuration.
+> The earlier alpha-8 port passed its desktop build and hosted CI. Systemcore hardware and CAN
+> bus verification are pending.
 >
 > *Audit dates: 2026-09-28 against alpha-7; the port itself on 2026-11-25 against alpha-8, reading
 > the jars in the local WPILib install and Gradle cache.*
@@ -15,7 +13,33 @@
 
 ---
 
-## How it was done — and where it departed from the plan below
+## Beta 1
+
+GradleRIO now uses project version `2027.1-1`. AprilTag, CameraServer and Commands V3
+use the Beta 1 manifests. PhotonVision uses `dev-v2027.0.0-alpha-2-110-g10c8298f`.
+The source uses `UnitConversions`, the renamed model factories, separate simulated winding
+and battery current, and `SystemcoreSim`. WPILib field layouts ship in Center/Red, so vision
+uses the layout directly. BLine and Elastic still use their existing coordinate conversions.
+
+Gradle rejects the legacy `wpilibYear` manifests for AdvantageKit `27.0.0-alpha-7`,
+Phoenix 6 `26.70.0-alpha-2`, Grapple `27.0.0` and BLine-Lib `2027.0.0-beta.3`.
+Keep those manifests pinned until compatible releases ship. Phoenix 6 alpha-2 references
+the removed `org.wpilib.math.util.Units` class. AdvantageKit alpha-7 calls
+`DriverStationBackend` methods that Beta 1 moved to `RobotState`, so it can fail at startup.
+Do not edit a manifest to bypass the check.
+
+- Install the four published Beta 1 vendor manifests as they become available.
+- With Beta 1 AdvantageKit, rename the `Robot.disabledInit` override to `disabledStart`.
+  WPILib renamed mode `Init` and `Exit` hooks to `Start` and `End`.
+- Check the callback order in the new AdvantageKit. WPILib Beta 1 runs `OpMode.periodic()` before
+  `robotPeriodic()`; AdvantageKit alpha-7 runs it after. If the order changes,
+  `AutoOpMode.periodic()` publishes the previous loop's pose.
+- Run `./gradlew build`, re-diff Commands V3 behavior and re-check the BLine-Lib and BLine
+  Web coordinate frames with the updated release.
+- Confirm the PhotonVision coprocessor version and field layout match photonlib and the robot.
+- Use the Systemcore `2027.1.0-beta` image and Driver Station `2027.1.0-beta` for bring-up.
+
+## How the alpha port was done — and where it departed from the plan below
 
 This file originally recommended two steps: port the platform on V2, get a green suite, then do
 V2 → V3 on its own branch, so a red test could be blamed on one or the other. **The team chose one
@@ -26,8 +50,8 @@ did not are listed under *Silent breaks* below.
 
 Four things in the original gates were resolved by decision, not by evidence:
 
-- **Beta.** WPILib 2027 is still alpha (alpha-8 is the newest release found). The port targets the
-  alpha knowingly; everything here must be re-checked at beta.
+- **Beta.** The original port knowingly targeted alpha-8. See the Beta 1 section for the
+  current migration and remaining checks.
 - **Systemcore hardware.** None is available to this repo yet. The deploy target is configured; it
   has not been deployed.
 - **Auto selection.** Decided: **OpModes**. Autonomous routines and characterization are OpModes
@@ -245,8 +269,7 @@ Done on `feature/2027-v3`:
 - [ ] **JVM heap and GC flags** — dropped for Systemcore; measure, then set.
 - [ ] **Decide which devices go on which Systemcore bus** and update `Constants.CanIds`,
       `docs/hardware-layout.md` and `CanIdUniquenessTest` (which treats all mechanism IDs as one bus).
-- [ ] **Re-diff V3 and BLine at beta.** BLine `2027.0.0-beta.3` was built against alpha-7 and has not
-      been run on alpha-8. PhotonVision is a dev snapshot.
+- [ ] **Re-diff V3 and re-check BLine when the Beta 1 vendor manifests ship.**
 - [ ] **maple-sim**: add back when it ships a 2027 build (`template/deferred/maple-sim/README.md`).
 - [x] **CI**: the integration PR passed on the hosted runner.
 - [ ] **Telemetry backend**: confirm the `Auto Preview` and `Visualizer` widgets actually appear on a
@@ -260,7 +283,7 @@ Done on `feature/2027-v3`:
 ---
 
 - [ ] When the 2027 field ships, check the native WPILib origin before updating `FieldConstants`.
-      Remove its temporary `setOrigin` shift if the 2027 layout is already Center/Red. Recheck
+      Confirm the new layout uses Center/Red, as the Beta 1 layout does. Recheck
       BLine-Lib and BLine Web's frames and dimensions, then verify the pose bridge and preview
       for both alliances before the first deploy.
 

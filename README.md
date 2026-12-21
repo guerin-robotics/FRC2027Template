@@ -3,8 +3,9 @@
 Season-start template carried over from the 2026 competition robot (`Rebuilt2026`).
 
 The template carries forward the team's AdvantageKit TalonFX(S) swerve and PhotonVision
-implementation. It targets WPILib 2027 alpha-8, Commands V3, Java 25, and Systemcore.
-Desktop builds and tests pass. Systemcore bring-up and dashboard telemetry validation are pending.
+implementation. It targets WPILib 2027 Beta 1, Commands V3, Java 25, and Systemcore.
+Four vendor manifests block the Gradle build. Systemcore bring-up and dashboard telemetry
+validation are pending.
 See the [migration notes](docs/2027-migration.md) for the toolchain and hardware prerequisites.
 
 ---
