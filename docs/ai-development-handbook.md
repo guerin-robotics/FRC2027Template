@@ -344,7 +344,7 @@ Four lines. Constraints only if this task needs one beyond the built-in rules.
 ./gradlew compileJava        # 1. It compiles. Always.
 ./gradlew spotlessApply      # 2. Formatting (CI rejects unformatted code)
 ./gradlew build              # 3. Full build + all unit tests
-./gradlew simulateJava       # 4. Simulation, for anything that moves or schedules
+./gradlew run       # 4. Simulation, for anything that moves or schedules
 ```
 
 Claude runs all four itself before reporting a task complete, simulates the

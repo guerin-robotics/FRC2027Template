@@ -13,6 +13,7 @@ import frc.lib.util.CANBusMonitor;
 import frc.lib.util.CommandLogger;
 import frc.lib.util.FaultMonitor;
 import frc.lib.util.LoggedTracer;
+import frc.lib.util.LoggedTunables;
 import frc.lib.util.LoopTimeMonitor;
 import frc.lib.util.MatchMetadataLogger;
 import frc.lib.util.PhoenixSignalLogger;
@@ -144,7 +145,8 @@ public class Robot extends LoggedOpModeRobot {
     List<LogDataReceiver> receivers =
         switch (mode) {
           // Running on a real robot: log to a USB stick ("/U/logs") and publish to NT.
-          case REAL -> List.of(new WPILOGWriter(), new NT4Publisher());
+          // Keep .wpilog output readable by log-sync, wpilib-agent-tools, and ClaudeScope.
+          case REAL -> List.of(new WPILOGWriter().withNoCompression(), new NT4Publisher());
           // Running a physics simulator: publish to NT.
           case SIM -> List.of(new NT4Publisher());
           // Replaying a log: read it as fast as possible and write a "_sim" copy beside it.
@@ -152,10 +154,13 @@ public class Robot extends LoggedOpModeRobot {
             setUseTiming(false);
             String logPath = LogFileUtil.findReplayLog();
             Logger.setReplaySource(new WPILOGReader(logPath));
-            yield List.of(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
+            yield List.of(
+                new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")).withNoCompression());
           }
         };
     receivers.forEach(Logger::addDataReceiver);
+    // The LoggedOpModeRobot constructor installs the backend. Start reads the first replay frame.
+    LoggedTunables.publishPending();
     Logger.start();
   }
 
@@ -207,13 +212,18 @@ public class Robot extends LoggedOpModeRobot {
     // Return to non-RT thread priority (do not modify the first argument)
     // Threads.setCurrentThreadPriority(false, 10);
 
+    // Beta 1 runs OpMode.periodic() before this loop updates the estimated pose.
+    if (runningAuto != null) {
+      robotContainer.showAutoRobot();
+    }
+
     // Must be last — this is what closes the loop-time measurement.
     loopMonitor.end();
   }
 
   /** This function is called once when the robot is disabled. */
   @Override
-  public void disabledInit() {
+  public void disabledStart() {
     disabledTimer.restart();
     hasCoasted = false;
 

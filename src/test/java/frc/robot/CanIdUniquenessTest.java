@@ -159,7 +159,7 @@ class CanIdUniquenessTest {
     String bus = TunerConstants.kCANBus.getName();
     List<CanDevice> devices = new ArrayList<>();
 
-    devices.add(new CanDevice(bus, TunerConstants.DrivetrainConstants.Pigeon2Id, "Pigeon2"));
+    devices.add(new CanDevice(bus, TunerConstants.DrivetrainConstants.PigeonId, "Pigeon2"));
     addModule(devices, bus, "FrontLeft", TunerConstants.FrontLeft);
     addModule(devices, bus, "FrontRight", TunerConstants.FrontRight);
     addModule(devices, bus, "BackLeft", TunerConstants.BackLeft);

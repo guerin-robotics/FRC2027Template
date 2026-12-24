@@ -52,11 +52,6 @@ public class AutoOpMode extends CommandOpMode {
   }
 
   @Override
-  public void periodic() {
-    container.showAutoRobot();
-  }
-
-  @Override
   protected void onScheduleRejected() {
     logDuration("Rejected", false);
   }

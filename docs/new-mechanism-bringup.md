@@ -271,7 +271,7 @@ property of the mechanism, not a knob the drive team turns.
 **Tuning-command values are not saved.** The test-mode setpoint command reads a logged dashboard
 number, but the value is not persistent configuration. When the setpoint is right, copy it into
 `Constants.Setpoints` and commit it. AdvantageKit records the dashboard input under
-`NetworkInputs/Tuning/...` if you need to recover it from a log.
+`TunableInputs/Tuning/...` if you need to recover it from a log.
 
 Then:
 

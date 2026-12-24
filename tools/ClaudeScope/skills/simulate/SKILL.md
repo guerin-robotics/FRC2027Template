@@ -138,7 +138,7 @@ ClaudeScope set "/Sim/Enable=true" --session <id>
 **Finding the exact auto enable time** — use DS transitions:
 ```powershell
 ClaudeScope range /AdvantageKit/DriverStation/Enabled --start 0 --end 0 --session <id>
-ClaudeScope range /AdvantageKit/DriverStation/Autonomous --start 0 --end 0 --session <id>
+ClaudeScope range /AdvantageKit/DriverStation/RobotMode --start 0 --end 0 --session <id>
 ```
 
 **Time-in-state analysis pattern:**

@@ -95,7 +95,7 @@ Run in order and report each result:
 
 1. `./gradlew spotlessApply compileJava`
 2. `./gradlew build` — includes the event-key check against the new paths.
-3. `./gradlew simulateJava`, then in AdvantageScope / Elastic:
+3. `./gradlew run`, then in AdvantageScope / Elastic:
    - Select the Left and Right versions of the auto on the Driver Station and try both alliances
      (Driver Station sim). The **Auto Preview** widget must show the path on the correct side each
      time, and `Auto/StartCheck/*` must report the start pose.

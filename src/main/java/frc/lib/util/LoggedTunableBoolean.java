@@ -3,26 +3,26 @@ package frc.lib.util;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
-import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.tunable.TunableBoolean;
 
 /**
  * A boolean that can be toggled from the dashboard while the robot is running. The boolean
- * counterpart to {@link LoggedTunableNumber}: live only in test mode, and meant to be read only by
- * a tuning command — see that class.
+ * counterpart to {@link LoggedTunableNumber}: live only in Utility mode, and meant to be read only
+ * by a tuning command — see that class.
  *
  * <p>Useful inside a tuning command for toggling a behavior under test without a redeploy.
  *
- * <p><b>Never gate safety behavior on one of these.</b> In test mode it is one dashboard click from
- * flipping, and everywhere else it silently takes its default. Interlocks belong in code.
+ * <p><b>Never gate safety behavior on one of these.</b> In Utility mode it is one dashboard click
+ * from flipping, and everywhere else it silently takes its default. Interlocks belong in code.
  */
 public class LoggedTunableBoolean implements BooleanSupplier {
 
   private static final String TABLE_KEY = "Tuning";
 
-  private final String key;
+  private static final Map<String, TunableBoolean> DASHBOARD_VALUES = new HashMap<>();
   private final boolean defaultValue;
-  private final LoggedNetworkBoolean dashboardBoolean;
+  private final TunableBoolean dashboardBoolean;
 
   private final Map<Integer, Boolean> lastHasChangedValues = new HashMap<>();
 
@@ -31,23 +31,27 @@ public class LoggedTunableBoolean implements BooleanSupplier {
    * @param defaultValue The starting dashboard value
    */
   public LoggedTunableBoolean(String dashboardKey, boolean defaultValue) {
-    this.key = TABLE_KEY + "/" + dashboardKey;
+    String key = TABLE_KEY + "/" + dashboardKey;
     this.defaultValue = defaultValue;
-    this.dashboardBoolean = new LoggedNetworkBoolean(key, defaultValue);
+    synchronized (DASHBOARD_VALUES) {
+      dashboardBoolean =
+          DASHBOARD_VALUES.computeIfAbsent(
+              key, path -> LoggedTunables.publish(path, TunableBoolean.create(defaultValue)));
+    }
   }
 
   /**
-   * Returns the dashboard value <b>only while the robot is enabled in test mode</b>, and the
+   * Returns the dashboard value <b>only while the robot is enabled in Utility mode</b>, and the
    * compiled-in default otherwise.
    *
    * <p>This is the enforcement behind "only a tuning command may read a tunable". Tuning commands
-   * run in test mode, which the field never enables, so in auto and teleop every tunable reads its
-   * default no matter what is on the dashboard or left over in NetworkTables. A tunable read by
-   * match code by mistake is therefore inert rather than live. Test mode is part of the logged
+   * run in Utility mode, which the field never enables, so in auto and teleop every tunable reads
+   * its default no matter what is on the dashboard or left over in NetworkTables. A tunable read by
+   * match code by mistake is therefore inert rather than live. Utility mode is part of the logged
    * Driver Station state, so replay takes the same branch the robot did.
    */
   public boolean get() {
-    return RobotState.isUtilityEnabled() ? dashboardBoolean.get() : defaultValue;
+    return RobotState.isUtilityEnabled() ? dashboardBoolean.getAsBoolean() : defaultValue;
   }
 
   /**

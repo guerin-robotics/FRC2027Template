@@ -87,7 +87,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     def akitJson = new groovy.json.JsonSlurper().parseText(new File(projectDir.getAbsolutePath() + "/vendordeps/AdvantageKit.json").text)
-    annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitJson.version"
+    annotationProcessor "org.littletonrobotics.akit:akit-processor:$akitJson.version"
 }
 
 test {
@@ -108,6 +108,9 @@ application.mainClass = ROBOT_MAIN_CLASS
 deployArtifact.configureApplication(application)
 wpi.java.configureApplication(application)
 wpi.java.configureTestTasks(test)
+
+// Lets AdvantageKit replay prompt for a log path when none is open in AdvantageScope.
+run { standardInput = System.in }
 
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {

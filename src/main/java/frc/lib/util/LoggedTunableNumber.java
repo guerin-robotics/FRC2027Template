@@ -3,18 +3,18 @@ package frc.lib.util;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.DoubleSupplier;
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.tunable.TunableDouble;
 
 /**
  * A number that can be adjusted from the dashboard while the robot is running.
  *
- * <p><b>Live only in test mode.</b> There is no tuning-mode flag: every instance publishes to
+ * <p><b>Live only in Utility mode.</b> There is no tuning-mode flag: every instance publishes to
  * NetworkTables under {@code Tuning/}, but {@link #get()} returns the dashboard value only while
- * the robot is enabled in test mode, and the compiled-in default in every other mode. The field
- * never enables test mode, so a stray dashboard edit at an event reaches nothing — enforced here,
- * not by convention. The dashboard value is an AdvantageKit logged input ({@link
- * LoggedNetworkNumber}), so a replay sees exactly what the robot saw.
+ * the robot is enabled in Utility mode, and the compiled-in default in every other mode. The field
+ * never enables Utility mode, so a stray dashboard edit at an event reaches nothing — enforced
+ * here, not by convention. The dashboard value is a WPILib tunable that AdvantageKit records and
+ * replays.
  *
  * <p><b>Still, only a tuning command should read one.</b> Match code reads compiled values from
  * {@code Constants.Setpoints}; a tunable there is dead weight that reads its default. Each scaffold
@@ -42,9 +42,9 @@ public class LoggedTunableNumber implements DoubleSupplier {
 
   private static final String TABLE_KEY = "Tuning";
 
-  private final String key;
+  private static final Map<String, TunableDouble> DASHBOARD_VALUES = new HashMap<>();
   private final double defaultValue;
-  private final LoggedNetworkNumber dashboardNumber;
+  private final TunableDouble dashboardNumber;
 
   /** Last value observed per caller id, for {@link #hasChanged(int)}. */
   private final Map<Integer, Double> lastHasChangedValues = new HashMap<>();
@@ -54,23 +54,27 @@ public class LoggedTunableNumber implements DoubleSupplier {
    * @param defaultValue The starting dashboard value
    */
   public LoggedTunableNumber(String dashboardKey, double defaultValue) {
-    this.key = TABLE_KEY + "/" + dashboardKey;
+    String key = TABLE_KEY + "/" + dashboardKey;
     this.defaultValue = defaultValue;
-    this.dashboardNumber = new LoggedNetworkNumber(key, defaultValue);
+    synchronized (DASHBOARD_VALUES) {
+      dashboardNumber =
+          DASHBOARD_VALUES.computeIfAbsent(
+              key, path -> LoggedTunables.publish(path, TunableDouble.create(defaultValue)));
+    }
   }
 
   /**
-   * Returns the dashboard value <b>only while the robot is enabled in test mode</b>, and the
+   * Returns the dashboard value <b>only while the robot is enabled in Utility mode</b>, and the
    * compiled-in default otherwise.
    *
    * <p>This is the enforcement behind "only a tuning command may read a tunable". Tuning commands
-   * run in test mode, which the field never enables, so in auto and teleop every tunable reads its
-   * default no matter what is on the dashboard or left over in NetworkTables. A tunable read by
-   * match code by mistake is therefore inert rather than live. Test mode is part of the logged
+   * run in Utility mode, which the field never enables, so in auto and teleop every tunable reads
+   * its default no matter what is on the dashboard or left over in NetworkTables. A tunable read by
+   * match code by mistake is therefore inert rather than live. Utility mode is part of the logged
    * Driver Station state, so replay takes the same branch the robot did.
    */
   public double get() {
-    return RobotState.isUtilityEnabled() ? dashboardNumber.get() : defaultValue;
+    return RobotState.isUtilityEnabled() ? dashboardNumber.getAsDouble() : defaultValue;
   }
 
   /**

@@ -265,7 +265,7 @@ Modes:
 Run a simulation Gradle task for a bounded duration.
 
 ```bash
-wpilib-agent-tools sim --duration 15 --gradle-task simulateJava --direct-workspace
+wpilib-agent-tools sim --duration 15 --gradle-task run --direct-workspace
 wpilib-agent-tools sim --duration 20 --no-analyze --json --direct-workspace
 wpilib-agent-tools sim --duration 15 --record-address localhost --record-delay 2.0 --direct-workspace
 wpilib-agent-tools sim --duration 15 --no-record --direct-workspace

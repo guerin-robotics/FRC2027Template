@@ -12,7 +12,7 @@ its own reviewed change.
 ## Step 1 — Measure
 
 Source, in order of preference: a real match or practice log, then a sim run
-(`./gradlew simulateJava`) with AdvantageScope on NT4.
+(`./gradlew run`) with AdvantageScope on NT4.
 
 Read these (`LoopTimeMonitor`):
 

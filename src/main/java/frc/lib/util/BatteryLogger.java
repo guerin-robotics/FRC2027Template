@@ -268,7 +268,7 @@ public class BatteryLogger {
    * defeats the point of having one.
    */
   private double measureLoopSeconds() {
-    long now = Logger.getTimestamp();
+    long now = Logger.getTimestampNanos();
 
     if (lastTimestampNanos == 0) {
       // First cycle — nothing to subtract from yet.

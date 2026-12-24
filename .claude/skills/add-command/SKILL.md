@@ -93,7 +93,7 @@ should end up with no bare numbers.
 ./gradlew compileJava
 ./gradlew spotlessCheck     # spotlessApply if it fails
 ./gradlew build
-./gradlew simulateJava      # for command, trigger or state-calculation changes
+./gradlew run      # for command, trigger or state-calculation changes
 ```
 
 In sim, confirm the command activates and deactivates, the name appears in the log, the timeout

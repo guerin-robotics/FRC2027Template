@@ -148,7 +148,7 @@ def test_sim_auto_record_enabled_by_default_and_invoked(
     assert payload["recording"]["exit_code"] == 0
     assert payload["log_generation"]["passed"] is True
     assert "log_summary" not in payload
-    assert commands[0] == ["./gradlew", "simulateJava"]
+    assert commands[0] == ["./gradlew", "run"]
     assert any(cmd[:4] == [sim.sys.executable, "-m", "wpilib_agent_tools", "record"] for cmd in commands)
 
 

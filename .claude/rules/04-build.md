@@ -51,7 +51,7 @@ For changes to command logic, trigger logic, or RobotState calculations —
 verify in simulation before declaring complete:
 
 ```bash
-./gradlew simulateJava
+./gradlew run
 ```
 
 Check in Advantage Scope (connected to sim via NT4):
@@ -125,7 +125,7 @@ The full event-day version of this lives in
 Gradle 9.4.1 and Java 25. Set `JAVA_HOME` to a JDK 25. `settings.gradle` looks up the install
 under `C:\Users\Public\wpilib\2027` on Windows, `~/wpilib/2027` on macOS and
 `$XDG_DATA_HOME/wpilib/2027` on Linux, with `~/.local/share` as the Linux data directory fallback.
-The project version is `2027.1-1`. Four legacy vendor manifests currently block Gradle
+The project version is `2027.1-1`. The BLine-Lib and Grapple manifests currently block Gradle
 configuration. See the [Beta 1 migration notes](../../docs/2027-migration.md#beta-1).
 
 **Deploy target:** `systemcore` (`getTargetTypeClass('Systemcore')`, `WPILibJavaArtifact`), deploying

@@ -19,17 +19,18 @@ AdvantageKit replay re-runs recorded hardware inputs through the current robot c
 
 In [Constants.java](../../src/main/java/frc/robot/Constants.java), set:
 ```java
-public static final Mode currentMode = Mode.REPLAY;
+public static final Mode simMode = Mode.REPLAY;
 ```
 
 Then run:
 ```bash
-./gradlew simulateJava
+./gradlew run
 ```
 
-When prompted, select the `.wpilog` file to replay. The replay log is written to the same directory with `_sim` appended to the filename.
+It replays the log open in AdvantageScope, or the one named by the `AKIT_LOG_PATH` environment
+variable. With neither, it prompts for a path. The replay log is written to the same directory with `_sim` appended to the filename.
 
-**Reset to SIM or REAL before deploying.** Never leave `REPLAY` mode as the active constant.
+**Reset `simMode` to `SIM` before deploying.** Never leave it on `REPLAY`.
 
 ## Available Match Logs
 
@@ -46,12 +47,12 @@ Keep a table here once you have logs worth replaying repeatedly:
 ## Workflow: Reproduce a Bug
 
 1. Identify the timestamp range from AdvantageScope where the issue occurred
-2. Set `Constants.currentMode = Mode.REPLAY`
-3. Run `./gradlew simulateJava`, select the log
+2. Set `Constants.simMode = Mode.REPLAY`
+3. Run `./gradlew run`, select the log
 4. Add temporary `Logger.recordOutput()` calls around the suspected code
 5. Open the `_sim.wpilog` and look for unexpected values
 6. Fix the code, replay again, confirm the output changes as expected
-7. Reset `Constants.currentMode` back to `SIM` or `REAL`
+7. Reset `Constants.simMode` back to `SIM`
 8. Run `./gradlew compileJava` and `./gradlew spotlessCheck`
 
 ## Workflow: Validate a Code Change

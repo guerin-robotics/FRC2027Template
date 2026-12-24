@@ -185,7 +185,7 @@ deterministic replay to add new outputs:
 1. Set `Constants.getMode()` to `REPLAY`
 2. Point `WPILOGReader` at the log file
 3. Add `Logger.recordOutput()` calls for the values you need
-4. Run `./gradlew simulateJava`
+4. Run `./gradlew run`
 5. Open AdvantageScope and connect to the replay output
 
 Same inputs, same code path, same bug, every time — with new eyes on it.

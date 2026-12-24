@@ -4,7 +4,7 @@ Season-start template carried over from the 2026 competition robot (`Rebuilt2026
 
 The template carries forward the team's AdvantageKit TalonFX(S) swerve and PhotonVision
 implementation. It targets WPILib 2027 Beta 1, Commands V3, Java 25, and Systemcore.
-Four vendor manifests block the Gradle build. Systemcore bring-up and dashboard telemetry
+The BLine-Lib and Grapple manifests block the Gradle build. Systemcore bring-up and dashboard telemetry
 validation are pending.
 See the [migration notes](docs/2027-migration.md) for the toolchain and hardware prerequisites.
 
@@ -279,7 +279,7 @@ Keep them.
 ./gradlew build            # compile + tests
 ./gradlew compileJava      # quick compile check
 ./gradlew spotlessApply    # format (also runs automatically before compileJava)
-./gradlew simulateJava     # run in simulation
+./gradlew run              # run in simulation
 ```
 
 Deploy with the WPILib VS Code extension, or `./gradlew deploy`. See [docs/testing.md](docs/testing.md)

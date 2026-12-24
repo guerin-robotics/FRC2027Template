@@ -37,7 +37,7 @@ The 2026 repo had one and it was the fastest way to answer "what is on ID 14?".
 ## CAN Bus Assignment Rules
 
 Systemcore has five native CAN buses (`CANPort.CAN_S0`–`CAN_S4`) and **no `"rio"` bus**. Phoenix
-26.70 constructs a bus with `new CANBus(CANPort)`; the CANivore is still `new CANBus("Canivore")`.
+27 constructs a bus with `new CANBus(CANPort)`; the CANivore is still `new CANBus("Canivore")`.
 
 | Bus | What belongs on it | Why |
 |---|---|---|
@@ -368,7 +368,8 @@ its magnitude as indicative — it is not what the mechanism will draw with a ga
 
 ## Hoot Logging (CTRE SignalLogger)
 
-Phoenix writes its own `.hoot` logs, separate from AdvantageKit, via `SignalLogger`. Both are
+Phoenix writes its own `.hoot` logs, separate from AdvantageKit, via `SignalLogger`. Owlet 27
+includes the CAN bus in each exported Phoenix status table name, such as `Phoenix6-can_s2`. Both logs are
 worth having and they answer different questions:
 
 | | AdvantageKit | Hoot |

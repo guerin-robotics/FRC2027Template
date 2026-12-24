@@ -1,7 +1,7 @@
 # WPILib 2027 / Commands V3 Migration
 
 > **Status** — The template targets WPILib **2027.1-1.0-beta** with Gradle 9.4.1, Java 25,
-> Commands V3, and a Systemcore deploy target. Four vendor manifests block Gradle configuration.
+> Commands V3, and a Systemcore deploy target. Two vendor manifests block Gradle configuration.
 > The earlier alpha-8 port passed its desktop build and hosted CI. Systemcore hardware and CAN
 > bus verification are pending.
 >
@@ -21,27 +21,27 @@ The source uses `UnitConversions`, the renamed model factories, separate simulat
 and battery current, and `SystemcoreSim`. WPILib field layouts ship in Center/Red, so vision
 uses the layout directly. BLine and Elastic still use their existing coordinate conversions.
 
-Gradle rejects the legacy `wpilibYear` manifests for AdvantageKit `27.0.0-alpha-7`,
-Phoenix 6 `26.70.0-alpha-2`, Grapple `27.0.0` and BLine-Lib `2027.0.0-beta.3`.
-Keep those manifests pinned until compatible releases ship. Phoenix 6 alpha-2 references
-the removed `org.wpilib.math.util.Units` class. AdvantageKit alpha-7 calls
-`DriverStationBackend` methods that Beta 1 moved to `RobotState`, so it can fail at startup.
-Do not edit a manifest to bypass the check.
+AdvantageKit and Phoenix 6 use `27.0.0-beta-1`. Gradle still rejects the legacy
+`wpilibYear` manifests for Grapple `27.0.0` and BLine-Lib `2027.0.0-beta.3`.
+Keep those manifests pinned until compatible releases ship.
+
+AdvantageKit uses `disabledStart` and WPILib Tunables. The enabled auto preview is
+published from `robotPeriodic()` after odometry, vision and the scheduler. Both log
+writers explicitly keep uncompressed `.wpilog` output for existing tooling.
+GradleRIO uses `./gradlew run` for desktop simulation.
 
 If WPILib VS Code offers to import the project, the folder is on an alpha branch such as `main`.
 Cancel and open the Beta 1 branch. The importer replaces `build.gradle` (dropping AdvantageKit,
 Lombok and Spotless), deletes most vendor manifests and keeps the old `setOrigin` tag shift.
 
-- Install the four published Beta 1 vendor manifests as they become available.
-- With Beta 1 AdvantageKit, rename the `Robot.disabledInit` override to `disabledStart`.
-  WPILib renamed mode `Init` and `Exit` hooks to `Start` and `End`.
-- Check the callback order in the new AdvantageKit. WPILib Beta 1 runs `OpMode.periodic()` before
-  `robotPeriodic()`; AdvantageKit alpha-7 runs it after. If the order changes,
-  `AutoOpMode.periodic()` publishes the previous loop's pose.
+- Install the Beta 1 BLine-Lib and Grapple manifests when their compatible binaries ship.
 - Run `./gradlew build`, re-diff Commands V3 behavior and re-check the BLine-Lib and BLine
   Web coordinate frames with the updated release.
 - Confirm the PhotonVision coprocessor version and field layout match photonlib and the robot.
-- Use the Systemcore `2027.1.0-beta` image and Driver Station `2027.1.0-beta` for bring-up.
+- Use the Systemcore `2027.1.0-beta` image, Driver Station `2027.1.0-beta`, and Phoenix
+  27.0.x device firmware for bring-up. Phoenix auto-starts hoot logging
+  by default; `PhoenixSignalLogger` turns that off. Confirm on Systemcore that no hoot file appears
+  while disabled or in `/home/systemcore/logs`.
 
 ## How the alpha port was done — and where it departed from the plan below
 

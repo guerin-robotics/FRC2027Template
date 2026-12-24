@@ -6,6 +6,7 @@ targets=(
   "wpilib-agent-tools"
   "python.*-m wpilib_agent_tools"
   "gradlew .*simulateJava"
+  "gradlew run"
   "sim_wrapper.py"
 )
 

@@ -39,7 +39,7 @@ result. A skill proposes; a human confirms. Nothing here replaces the Hard Stops
 
 **Use when:** adding a command, binding, or sequence to an existing mechanism or the drive.
 
-**In sim:** run `./gradlew simulateJava`, trigger the command, and watch AdvantageScope. Confirm
+**In sim:** run `./gradlew run`, trigger the command, and watch AdvantageScope. Confirm
 it starts and ends, shows its name in the command log, stops the mechanism on release, and that
 its timeout fires when the awaited condition never happens (force the condition false).
 

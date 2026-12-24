@@ -308,7 +308,7 @@ stops working mid-match is worth an alert.
 
 ```bash
 ./gradlew build           # compiles, checks formatting, and runs the test suite
-./gradlew simulateJava    # must reach "Robot program startup complete" and stay up
+./gradlew run    # must reach "Robot program startup complete" and stay up
 ```
 
 `@AutoLog` generates `<Name>IOInputsAutoLogged` at build time. If the compiler says it is

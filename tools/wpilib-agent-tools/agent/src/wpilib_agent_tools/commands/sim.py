@@ -141,7 +141,7 @@ def register_subparser(subparsers: argparse._SubParsersAction) -> None:
         help="Run headless simulation for a fixed duration.",
     )
     parser.add_argument("--duration", type=float, default=15.0, help="Simulation duration in seconds.")
-    parser.add_argument("--gradle-task", default="simulateJava", help="Gradle task to invoke.")
+    parser.add_argument("--gradle-task", default="run", help="Gradle task to invoke (simulateJava before 2027).")
     parser.add_argument("--no-analyze", action="store_true", help="Skip log summary after simulation.")
     parser.add_argument("--verbose", action="store_true", help="Stream Gradle output directly.")
     parser.add_argument(

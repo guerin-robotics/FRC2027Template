@@ -529,6 +529,7 @@ def reconstruct_driver_station_state(
     """Reconstruct latest known DS state up to target time (or end)."""
     state: dict[str, Any] = {
         "DriverStation/Enabled": None,
+        "DriverStation/RobotMode": None,
         "DriverStation/Autonomous": None,
         "DriverStation/Test": None,
         "DriverStation/AllianceStation": None,
@@ -540,4 +541,10 @@ def reconstruct_driver_station_state(
             if target_time is not None and timestamp > target_time:
                 break
             state[key] = value
+    mode = state["DriverStation/RobotMode"]
+    if mode in ("AUTONOMOUS", "TELEOPERATED", "UTILITY", "UNKNOWN"):
+        if state["DriverStation/Autonomous"] is None:
+            state["DriverStation/Autonomous"] = mode == "AUTONOMOUS"
+        if state["DriverStation/Test"] is None:
+            state["DriverStation/Test"] = mode == "UTILITY"
     return state

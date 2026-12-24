@@ -29,6 +29,7 @@ from wpilib_agent_tools.lib.output import bound_lines, emit
 
 DS_KEYS = [
     "DriverStation/Enabled",
+    "DriverStation/RobotMode",
     "DriverStation/Autonomous",
     "DriverStation/Test",
     "DriverStation/AllianceStation",

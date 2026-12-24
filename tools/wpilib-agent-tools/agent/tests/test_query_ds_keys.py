@@ -113,3 +113,24 @@ def test_ds_mode_keeps_bare_driverstation_keys(tmp_path: Path) -> None:
     assert result["state"]["DriverStation/AllianceStation"] == "Red2"
     assert result["state"]["DriverStation/MatchTime"] == 12.5
     assert result["resolved_keys"]["DriverStation/Enabled"] == "DriverStation/Enabled"
+
+
+def test_ds_mode_reads_beta_robot_mode(tmp_path: Path) -> None:
+    log_path = _write_log(
+        tmp_path / "beta.wpilog",
+        {
+            "/DriverStation/RobotMode": {
+                "type": "string",
+                "data": [[1.0, "AUTONOMOUS"], [2.0, "UTILITY"]],
+            },
+        },
+    )
+
+    auto = _run_single_query(LogReader(log_path), _ds_args(start=1.0))
+    utility = _run_single_query(LogReader(log_path), _ds_args(start=2.0))
+
+    assert auto["state"]["DriverStation/RobotMode"] == "AUTONOMOUS"
+    assert auto["state"]["DriverStation/Autonomous"] is True
+    assert auto["state"]["DriverStation/Test"] is False
+    assert utility["state"]["DriverStation/Autonomous"] is False
+    assert utility["state"]["DriverStation/Test"] is True

@@ -1,12 +1,13 @@
 # Tunable Setpoints
 
 This template uses logged dashboard values only to find mechanism setpoints during a deliberate
-Test-mode session. Match code reads compiled values from `Constants.Setpoints`; changing a dashboard
+Utility-mode session. Match code reads compiled values from `Constants.Setpoints`; changing a dashboard
 value cannot change match behavior.
 
-The `LoggedTunableNumber` wrapper is backed by AdvantageKit's `LoggedNetworkNumber`, so the input is
-recorded and replayed. Keep that wrapper until the 2027 AdvantageKit path provides equivalent replay
-logging for WPILib's Tunables API.
+`LoggedTunableNumber` and `LoggedTunableBoolean` use WPILib Tunables. Edit them in
+NetworkTables under `/Tunables/Tuning/<key>`. AdvantageKit records and replays the values.
+Create a tunable in a field, not inside a running command: one first created after startup can miss
+an edit during replay. Tuning values in logs from before Beta 1 (`NetworkInputs/`) do not replay.
 
 ## Workflow
 
@@ -19,19 +20,19 @@ Each mechanism scaffold provides a `tune*` command for one setpoint:
 Bind each one with `Triggers.getInstance().tuningEnabled.whileTrue(...)`. Two gates have to be open
 at once, and each covers a different failure:
 
-- **Test mode.** The field never enables it, so tuning cannot happen in a match. This is also
+- **Utility mode.** The field never enables it, so tuning cannot happen in a match. This is also
   enforced inside `LoggedTunableNumber.get()`, which returns the compiled default in every other
   mode — a tunable read by match code by mistake is inert, not live.
-- **The operator holding Start.** Test mode alone is not consent to move: it gets enabled in the
+- **The operator holding Start.** Utility mode alone is not consent to move: it gets enabled in the
   pit to check one sensor. Without a held button, every bound mechanism would jump to whatever
-  value was left on the dashboard the moment anyone enabled test. Let go and the command ends.
+  value was left on the dashboard the moment anyone enabled Utility. Let go and the command ends.
 
 When a command ends, a lift holds its last height, an arm holds its last angle, and a roller stops.
-The 2027 port can replace the binding with a `@Utility` OpMode; keep the held button inside it.
+If the command is offered as a Utility OpMode, keep the held button as a gate.
 
 When the value is right, copy it into `Constants.Setpoints` and commit it. The dashboard value is
 not persistent configuration and disappears at reboot. Match commands must use the compiled
-setpoint, never call `LoggedTunableNumber.get()` — outside test mode it only returns its
+setpoint, never call `LoggedTunableNumber.get()` — outside Utility mode it only returns its
 default anyway.
 
 ## Gains and limits
@@ -54,7 +55,7 @@ as part of ordinary setpoint tuning. See `.claude/rules/00-safety.md` and
 
 ## Replay and naming
 
-`LoggedTunableNumber` stores its input under `NetworkInputs/Tuning/<key>`. Use mechanism-scoped keys
+AdvantageKit records these inputs under `TunableInputs/Tuning/<key>`. Use mechanism-scoped keys
 such as `ExampleArm/Tune/PositionDeg`; do not use an unqualified key like `kP`.
 
 ## Related

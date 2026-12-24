@@ -152,7 +152,7 @@ into a real, game-named class (2025's was `Reef`, 2024's was `Speaker`) inside
 ## Testing an alignment command in sim before wiring it up
 
 Per `.claude/rules/04-build.md`, verify command-logic changes in simulation before calling them
-done — run `./gradlew simulateJava` and watch `AutoAim/DriveToPose/*` in AdvantageScope.
+done — run `./gradlew run` and watch `AutoAim/DriveToPose/*` in AdvantageScope.
 
 The template no longer ships drive sim tests (see `docs/testing.md`). If you want one as a
 regression guard, recover the pattern from commit `7b81e48`:

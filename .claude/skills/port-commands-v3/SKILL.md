@@ -95,7 +95,7 @@ command owns. If it has not shipped, leave autos on V2 and say so.
 ./gradlew compileJava
 ./gradlew spotlessCheck
 ./gradlew build
-./gradlew simulateJava
+./gradlew run
 ```
 
 Then: `RobotContainerSmokeTest` rewritten for the V3 `Scheduler` (default commands, names, the

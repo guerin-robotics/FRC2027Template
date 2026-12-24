@@ -63,6 +63,14 @@ public class PhoenixSignalLogger {
    * sim run describe nothing real.
    */
   public static void configure() {
+    // Phoenix auto-starts logging by default, even while disabled, and falls back to internal
+    // storage without a USB drive. Turn that off in every mode so only start() records.
+    var autoLoggingStatus = SignalLogger.enableAutoLogging(false);
+    if (!autoLoggingStatus.isOK()) {
+      System.out.println(
+          "[SignalLogger] Could not turn off Phoenix auto logging: " + autoLoggingStatus);
+    }
+
     if (!ENABLED || Constants.currentMode != Mode.REAL) {
       Logger.recordOutput("SignalLogger/Enabled", false);
       return;

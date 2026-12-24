@@ -32,12 +32,14 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -75,9 +77,10 @@ import org.wpilib.simulation.SystemcoreSim;
 class RobotContainerSmokeTest {
 
   private static RobotContainer container;
+  private static Robot robot;
 
   @BeforeAll
-  static void buildContainer() {
+  static void buildContainer() throws ReflectiveOperationException {
     // JUnit's assertTrue, deliberately not the Java `assert` keyword. It always runs and fails
     // right here if HAL.initialize returns false. An `assert` statement is skipped entirely
     // without -ea, which would skip the initialization and fail later inside the HAL instead.
@@ -105,7 +108,10 @@ class RobotContainerSmokeTest {
     // Vision.periodic()/Drive.periodic() call Logger.processInputs unconditionally.
     TestLogging.start();
 
-    container = new RobotContainer();
+    robot = new Robot();
+    var containerField = Robot.class.getDeclaredField("robotContainer");
+    containerField.setAccessible(true);
+    container = (RobotContainer) containerField.get(robot);
   }
 
   @AfterAll
@@ -113,6 +119,69 @@ class RobotContainerSmokeTest {
     Scheduler.getDefault().cancelAll();
     // Alert ids are unique per process in 2027; release Vision's so a later test can build its own.
     findSubsystem(Vision.class).close();
+    robot.close();
+  }
+
+  @Test
+  void publishesPoseAfterTheSchedulerInEnabledAuto() throws ReflectiveOperationException {
+    try {
+      var previewField = RobotContainer.class.getDeclaredField("autoPreview");
+      previewField.setAccessible(true);
+      var preview = ((AutoPreview) previewField.get(container)).getField();
+      var pose = new Pose2d(1, 2, Rotation2d.ZERO);
+
+      robot.addOpMode(
+          RobotMode.AUTONOMOUS,
+          "Preview Test",
+          () ->
+              new AutoOpMode(
+                  robot,
+                  container,
+                  "Preview Test",
+                  () ->
+                      Command.noRequirements(
+                              co -> {
+                                RobotState.getInstance().setPoseSupplier(() -> pose);
+                                co.park();
+                              })
+                          .named("SetPreviewPose"),
+                  false));
+      robot.publishOpModes();
+      for (var option : DriverStationSim.getOpModeOptions()) {
+        if (option.name.equals("Preview Test")) {
+          DriverStationSim.setOpMode(option.id);
+        }
+      }
+      DriverStationSim.setDsAttached(true);
+      DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
+      DriverStationSim.setEnabled(true);
+      DriverStationSim.notifyNewData();
+
+      var loop = LoggedOpModeRobot.class.getDeclaredMethod("loopFunc");
+      loop.setAccessible(true);
+      loop.invoke(robot);
+      assertEquals(FieldConstants.halfLength - pose.getX(), preview.getRobotPose().getX(), 1e-9);
+      assertEquals(FieldConstants.halfWidth - pose.getY(), preview.getRobotPose().getY(), 1e-9);
+
+      DriverStationSim.setOpMode(0);
+      DriverStationSim.setEnabled(false);
+      DriverStationSim.notifyNewData();
+      loop.invoke(robot);
+      var afterEnd = preview.getRobotPose();
+      RobotState.getInstance().setPoseSupplier(Pose2d::new);
+      loop.invoke(robot);
+      assertEquals(afterEnd, preview.getRobotPose());
+    } finally {
+      Scheduler.getDefault().cancelAll();
+      RobotState.getInstance().setPoseSupplier(findSubsystem(Drive.class)::getPose);
+      DriverStationSim.setOpMode(0);
+      DriverStationSim.setDsAttached(false);
+      DriverStationSim.setEnabled(false);
+      DriverStationSim.setRobotMode(RobotMode.UNKNOWN);
+      DriverStationSim.notifyNewData();
+      robot.removeOpMode(RobotMode.AUTONOMOUS, "Preview Test");
+      robot.publishOpModes();
+    }
   }
 
   @Test
