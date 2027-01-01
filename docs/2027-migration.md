@@ -16,7 +16,7 @@
 ## Beta 1
 
 GradleRIO now uses project version `2027.1-1`. AprilTag, CameraServer and Commands V3
-use the Beta 1 manifests. PhotonVision uses `dev-v2027.0.0-alpha-2-110-g10c8298f`.
+use the Beta 1 manifests. PhotonVision uses the official `v2027.0.0-beta-1` manifest.
 The source uses `UnitConversions`, the renamed model factories, separate simulated winding
 and battery current, and `SystemcoreSim`. WPILib field layouts ship in Center/Red, so vision
 uses the layout directly. BLine and Elastic still use their existing coordinate conversions.
