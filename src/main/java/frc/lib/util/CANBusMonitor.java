@@ -8,16 +8,16 @@ import org.wpilib.util.Alert;
  * Logs CAN bus health so bandwidth problems are visible in a match log instead of only in Tuner X
  * while someone happens to be looking.
  *
- * <p><b>Why this exists.</b> Every status-signal frequency decision — the 250 Hz odometry signals,
- * the 50 Hz current signals, adding torque current — spends bus bandwidth, and the 2026 codebase
- * had no way to see the result after the fact. Advice like "confirm against bus utilization in
- * Tuner X" only works if someone remembers to do it on the right day. This records it continuously.
+ * <p><b>Why this exists.</b> Every status-signal frequency decision — the odometry signals, the 50
+ * Hz current signals, adding torque current — spends bus bandwidth, and the 2026 codebase had no
+ * way to see the result after the fact. Advice like "confirm against bus utilization in Tuner X"
+ * only works if someone remembers to do it on the right day. This records it continuously.
  *
  * <p>A saturated bus shows up as dropped or stale signals, which look like sensor faults or
  * mysterious control lag rather than a bandwidth problem.
  *
  * <p>Publishes under {@code CANBus/<name>/}: utilization fraction, receive and transmit error
- * counts, bus-off and TX-full counts, and a connected flag.
+ * counts, bus-off and TX-full counts, and connected and CAN FD flags.
  *
  * <p>{@code getStatus()} costs a real query, so this samples at a low rate rather than every loop.
  */
@@ -38,7 +38,7 @@ public class CANBusMonitor {
 
   /**
    * @param bus The bus to watch, e.g. {@code TunerConstants.kCANBus}
-   * @param name Label used in the log key, e.g. {@code "Canivore"}
+   * @param name Label used in the log key, e.g. {@code "CAN_S2"}
    */
   public CANBusMonitor(CANBus bus, String name) {
     this.bus = bus;
@@ -66,6 +66,7 @@ public class CANBusMonitor {
 
     boolean ok = status.Status.isOK();
     Logger.recordOutput(key + "Connected", ok);
+    Logger.recordOutput(key + "IsCANFD", bus.isNetworkFD());
     Logger.recordOutput(key + "Utilization", status.BusUtilization);
     Logger.recordOutput(key + "ReceiveErrorCount", status.REC);
     Logger.recordOutput(key + "TransmitErrorCount", status.TEC);

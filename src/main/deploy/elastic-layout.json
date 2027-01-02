@@ -126,16 +126,17 @@
         "layouts": [],
         "containers": [
           {
-            "title": "Auto Choices",
+            "title": "Selected OpMode",
             "x": 0.0,
             "y": 0.0,
             "width": 384.0,
             "height": 128.0,
-            "type": "ComboBox Chooser",
+            "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Auto Choices",
+              "topic": "/AdvantageKit/DriverStation/OpMode",
               "period": 0.06,
-              "sort_options": false
+              "data_type": "string",
+              "show_submit_button": false
             }
           },
           {
@@ -237,7 +238,7 @@
             "height": 640.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Pre-Match Checklist",
+              "topic": "/Telemetry/Pre-Match Checklist",
               "period": 0.06,
               "data_type": "string",
               "show_submit_button": false
@@ -324,7 +325,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/AdvantageKit/RealOutputs/CANBus/Canivore/Utilization",
+              "topic": "/AdvantageKit/RealOutputs/CANBus/CAN_S2/Utilization",
               "period": 0.06,
               "data_type": "double",
               "show_submit_button": false
@@ -338,7 +339,7 @@
             "height": 128.0,
             "type": "Boolean Box",
             "properties": {
-              "topic": "/AdvantageKit/RealOutputs/CANBus/Canivore/Connected",
+              "topic": "/AdvantageKit/RealOutputs/CANBus/CAN_S2/Connected",
               "period": 0.06,
               "data_type": "boolean",
               "true_color": 4283215696,

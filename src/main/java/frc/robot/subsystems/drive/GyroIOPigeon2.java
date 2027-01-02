@@ -7,6 +7,8 @@
 
 package frc.robot.subsystems.drive;
 
+import static frc.lib.util.PhoenixUtil.tryUntilOk;
+
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
@@ -19,7 +21,10 @@ import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 
-/** IO implementation for Pigeon 2. */
+/**
+ * IO implementation for Pigeon 2. The spare for {@link GyroIOPigeon3}: to use it, swap the class in
+ * the REAL branch of {@code RobotContainer}.
+ */
 public class GyroIOPigeon2 implements GyroIO {
   private final Pigeon2 pigeon =
       new Pigeon2(TunerConstants.DrivetrainConstants.PigeonId, TunerConstants.kCANBus);
@@ -29,11 +34,13 @@ public class GyroIOPigeon2 implements GyroIO {
   private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
 
   public GyroIOPigeon2() {
-    if (TunerConstants.DrivetrainConstants.PigeonConfigs != null) {
-      pigeon.getConfigurator().apply(TunerConstants.DrivetrainConstants.PigeonConfigs);
-    } else {
-      pigeon.getConfigurator().apply(new Pigeon2Configuration());
-    }
+    // TunerConstants normally holds a Pigeon 3 config, which a Pigeon 2 cannot use.
+    Object tunerConfig = TunerConstants.DrivetrainConstants.PigeonConfigs;
+    Pigeon2Configuration config =
+        tunerConfig instanceof Pigeon2Configuration pigeon2Config
+            ? pigeon2Config
+            : new Pigeon2Configuration();
+    tryUntilOk(5, () -> pigeon.getConfigurator().apply(config, 0.25));
 
     pigeon.getConfigurator().setYaw(0.0);
     yaw.setUpdateFrequency(Drive.ODOMETRY_FREQUENCY);

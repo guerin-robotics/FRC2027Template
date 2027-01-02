@@ -43,7 +43,7 @@ public class BatteryLogger {
    */
   private static final double MAX_LOOP_SECONDS = 0.1;
 
-  /** Timestamp of the previous {@link #periodicAfterScheduler()}, in microseconds. */
+  /** Timestamp of the previous {@link #periodicAfterScheduler()}, in nanoseconds. */
   private long lastTimestampNanos = 0;
 
   /** Measured length of the last cycle, in seconds. Logged so the correction is visible. */
@@ -58,7 +58,7 @@ public class BatteryLogger {
   // Battery voltage, updated each loop from RobotController
   private double batteryVoltage = 12.6;
 
-  // RoboRIO current, set from Robot.java each loop
+  // Controller input current, set from Robot.java each loop
   private double rioCurrent = 0.0;
 
   // ---- Brownout tracking ----
@@ -137,7 +137,6 @@ public class BatteryLogger {
     reportCurrentUsage("Controls/roboRIO", false, rioCurrent);
     reportCurrentUsage("Controls/CANcoders", false, 0.05 * 4);
     reportCurrentUsage("Controls/Pigeon", false, 0.04);
-    reportCurrentUsage("Controls/CANivore", false, 0.03);
     reportCurrentUsage("Controls/Radio", false, 0.5);
 
     // ---- Energy integration ----

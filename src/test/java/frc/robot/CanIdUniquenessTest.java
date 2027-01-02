@@ -45,10 +45,11 @@ class CanIdUniquenessTest {
   /**
    * The bus a {@link Constants.CanIds} entry is assumed to be on.
    *
-   * <p>Reflection can read the number but not the {@code // RIO CAN} comment beside it, so this
-   * relies on the rule in {@code .claude/rules/02-hardware.md}: swerve owns the CANivore and every
-   * other mechanism is on the roboRIO bus. If a mechanism is ever deliberately placed on the
-   * CANivore, that exception has to be taught to this test as well as written down.
+   * <p>Reflection can read the number but not the {@code // SYSTEMCORE BUS A} comment beside it, so
+   * this relies on the rule in {@code .claude/rules/02-hardware.md}: swerve owns Systemcore bus S2
+   * and every other mechanism is treated as sharing Systemcore bus A. If a mechanism is ever
+   * deliberately placed on the drive bus, that exception has to be taught to this test as well as
+   * written down.
    */
   private static final String MECHANISM_BUS = Constants.CanIds.MECHANISM_BUS_A.getName();
 
@@ -159,7 +160,7 @@ class CanIdUniquenessTest {
     String bus = TunerConstants.kCANBus.getName();
     List<CanDevice> devices = new ArrayList<>();
 
-    devices.add(new CanDevice(bus, TunerConstants.DrivetrainConstants.PigeonId, "Pigeon2"));
+    devices.add(new CanDevice(bus, TunerConstants.DrivetrainConstants.PigeonId, "Pigeon 3"));
     addModule(devices, bus, "FrontLeft", TunerConstants.FrontLeft);
     addModule(devices, bus, "FrontRight", TunerConstants.FrontRight);
     addModule(devices, bus, "BackLeft", TunerConstants.BackLeft);

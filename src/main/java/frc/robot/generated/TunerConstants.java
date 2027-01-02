@@ -3,11 +3,14 @@ package frc.robot.generated;
 import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.hardware.*;
 import com.ctre.phoenix6.signals.*;
 import com.ctre.phoenix6.swerve.*;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants.*;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.*;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
@@ -68,9 +71,9 @@ public class TunerConstants {
   // The type of motor used for the drive motor
   private static final DriveMotorArrangement kDriveMotorType =
       DriveMotorArrangement.TalonFX_Integrated_KrakenX60;
-  // The type of motor used for the drive motor
+  // The type of motor used for the steer motor
   private static final SteerMotorArrangement kSteerMotorType =
-      SteerMotorArrangement.TalonFX_Integrated_KrakenX60;
+      SteerMotorArrangement.TalonFX_Integrated_KrakenX44;
 
   // The remote sensor feedback type to use for the steer motors;
   // When not Pro-licensed, Fused*/Sync* automatically fall back to Remote*
@@ -107,27 +110,35 @@ public class TunerConstants {
                   .withSupplyCurrentLimit(Amps.of(40))
                   .withSupplyCurrentLimitEnable(true));
   private static final CANcoderConfiguration encoderInitialConfigs = new CANcoderConfiguration();
-  // Configs for the Pigeon 2; leave this null to skip applying Pigeon 2 configs
+  // Configs for the Pigeon. Null does NOT skip them: the gyro IO then applies a default config.
   //
-  // TODO: PERFORM PIGEON MOUNT CALIBRATION and set the result here. Run the Tuner X Pigeon 2
+  // TODO: PERFORM PIGEON MOUNT CALIBRATION and set the result here. Run the Tuner X Pigeon 3
   // mount calibration on a flat, level surface, then replace this null with:
   //
-  //   new Pigeon2Configuration()
+  //   new Pigeon3Configuration()
   //       .withMountPose(
   //           new MountPoseConfigs()
   //               .withMountPoseYaw(0.0)     // degrees, from Tuner X
   //               .withMountPosePitch(0.0)
   //               .withMountPoseRoll(0.0));
   //
-  // Left null, the calibration lives only on that physical Pigeon — swap the device and it
-  // is silently lost. Setting it here version-controls it. Do this BEFORE running wheel
-  // radius characterization, which derives radius from gyro rotation.
-  // See docs/characterization-and-tuning.md § Pigeon 2 mount calibration.
-  private static final Pigeon2Configuration pigeonConfigs = null;
+  // Left null, every boot resets the mount pose to zero and erases the calibration Tuner X saved
+  // on the device, with no error. Set it here so that it is applied on every boot. Do this BEFORE
+  // running wheel radius characterization, which derives radius from gyro rotation.
+  // See docs/characterization-and-tuning.md § Pigeon 3 mount calibration.
+  private static final Pigeon3Configuration pigeonConfigs = null;
 
   // CAN bus that the devices are located on;
   // All swerve devices must share the same CAN bus
-  public static final CANBus kCANBus = new CANBus("Canivore");
+  // Native Systemcore port. There is no CANivore on the 2027 robot.
+  //
+  // KEEP THIS when merging a new Tuner X export: it turns on CTRE's experimental CAN FD mode, and
+  // the generator does not write it. It needs the ctre-canfd package on the Systemcore, and must
+  // stay above kCANBus so that it runs before any device is constructed. If it fails the port stays
+  // on CAN 2.0, odometry drops from 250 Hz to 100 Hz, and FaultMonitor reports it.
+  public static final StatusCode kCANSpeedStatus =
+      CANBus.setSystemcoreCANSpeed(CANPort.CAN_S2, CANBus.CANSpeed.CANFD_CTRE);
+  public static final CANBus kCANBus = new CANBus(CANPort.CAN_S2);
 
   // Theoretical free speed (m/s) at 12 V applied output;
   // This needs to be tuned to your individual robot
@@ -166,10 +177,10 @@ public class TunerConstants {
   private static final Voltage kSteerFrictionVoltage = Volts.of(0.2);
   private static final Voltage kDriveFrictionVoltage = Volts.of(0.2);
 
-  public static final SwerveDrivetrainConstants<Pigeon2Configuration> DrivetrainConstants =
-      new SwerveDrivetrainConstants<Pigeon2Configuration>()
+  public static final SwerveDrivetrainConstants<Pigeon3Configuration> DrivetrainConstants =
+      new SwerveDrivetrainConstants<Pigeon3Configuration>()
           .withNetwork(kCANBus)
-          .withPigeonType(SwerveDrivetrainConstants.PigeonArrangement.Pigeon2)
+          .withPigeonType(PigeonArrangement.Pigeon3)
           .withPigeonId(kPigeonId)
           .withPigeonConfigs(pigeonConfigs);
 
@@ -191,6 +202,8 @@ public class TunerConstants {
               .withDriveMotorType(kDriveMotorType)
               .withSteerMotorType(kSteerMotorType)
               .withFeedbackSource(kSteerFeedbackType)
+              .withSteerMotionMagicExpo_kV(0.0)
+              .withSteerMotionMagicExpo_kA(0.0)
               .withDriveMotorInitialConfigs(driveInitialConfigs)
               .withSteerMotorInitialConfigs(steerInitialConfigs)
               .withEncoderInitialConfigs(encoderInitialConfigs)
@@ -308,7 +321,7 @@ public class TunerConstants {
 
   /** Swerve Drive class utilizing CTR Electronics' Phoenix 6 API with the selected device types. */
   public static class TunerSwerveDrivetrain
-      extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder, Pigeon2> {
+      extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder, Pigeon3> {
     /**
      * Constructs a CTRE SwerveDrivetrain using the specified constants.
      *
@@ -319,9 +332,9 @@ public class TunerConstants {
      * @param modules Constants for each specific module
      */
     public TunerSwerveDrivetrain(
-        SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants,
+        SwerveDrivetrainConstants<?> drivetrainConstants,
         SwerveModuleConstants<?, ?, ?>... modules) {
-      super(TalonFX::new, TalonFX::new, CANcoder::new, Pigeon2::new, drivetrainConstants, modules);
+      super(TalonFX::new, TalonFX::new, CANcoder::new, Pigeon3::new, drivetrainConstants, modules);
     }
 
     /**
@@ -336,14 +349,14 @@ public class TunerConstants {
      * @param modules Constants for each specific module
      */
     public TunerSwerveDrivetrain(
-        SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants,
+        SwerveDrivetrainConstants<?> drivetrainConstants,
         double odometryUpdateFrequency,
         SwerveModuleConstants<?, ?, ?>... modules) {
       super(
           TalonFX::new,
           TalonFX::new,
           CANcoder::new,
-          Pigeon2::new,
+          Pigeon3::new,
           drivetrainConstants,
           odometryUpdateFrequency,
           modules);
@@ -359,13 +372,13 @@ public class TunerConstants {
      * @param odometryUpdateFrequency The frequency to run the odometry loop. If unspecified or set
      *     to 0 Hz, this is 250 Hz on CAN FD, and 100 Hz on CAN 2.0.
      * @param odometryStandardDeviation The standard deviation for odometry calculation in the form
-     *     [x, y, theta]áµ€, with units in meters and radians
+     *     [x, y, theta]ᵀ, with units in meters and radians
      * @param visionStandardDeviation The standard deviation for vision calculation in the form [x,
-     *     y, theta]áµ€, with units in meters and radians
+     *     y, theta]ᵀ, with units in meters and radians
      * @param modules Constants for each specific module
      */
     public TunerSwerveDrivetrain(
-        SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants,
+        SwerveDrivetrainConstants<?> drivetrainConstants,
         double odometryUpdateFrequency,
         Matrix<N3, N1> odometryStandardDeviation,
         Matrix<N3, N1> visionStandardDeviation,
@@ -374,7 +387,7 @@ public class TunerConstants {
           TalonFX::new,
           TalonFX::new,
           CANcoder::new,
-          Pigeon2::new,
+          Pigeon3::new,
           drivetrainConstants,
           odometryUpdateFrequency,
           odometryStandardDeviation,

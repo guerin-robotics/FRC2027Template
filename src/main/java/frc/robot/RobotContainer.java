@@ -16,7 +16,7 @@ import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
-import frc.robot.subsystems.drive.GyroIOPigeon2;
+import frc.robot.subsystems.drive.GyroIOPigeon3;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
@@ -72,11 +72,14 @@ public class RobotContainer {
         // Real robot, instantiate hardware IO implementations
         drive =
             new Drive(
-                new GyroIOPigeon2(),
+                new GyroIOPigeon3(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+        // For a USB camera plugged into the Systemcore, replace that camera's line with
+        // new VisionIOLimelight(
+        //     Limelight.SYSTEMCORE_USB0, VisionConstants.robotToCamera0, drive::getRotation)
         vision =
             new Vision(
                 drive::addVisionMeasurement,
@@ -176,6 +179,10 @@ public class RobotContainer {
     // individually — see FaultMonitor for the 2026 failure that motivated this.
     // Register any new mechanism's health conditions here too.
     FaultMonitor.getInstance().register("Gyro disconnected", () -> !drive.isGyroConnected());
+    FaultMonitor.getInstance()
+        .register(
+            "CAN_S2 not running CAN FD",
+            () -> !TunerConstants.kCANSpeedStatus.isOK() || !TunerConstants.kCANBus.isNetworkFD());
     FaultMonitor.getInstance().register("Pose off field", drive::isPoseOffField);
     FaultMonitor.getInstance().register("Swerve motor sticky fault", drive::hasStickyFault);
     for (int i = 0; i < vision.getCameraCount(); i++) {

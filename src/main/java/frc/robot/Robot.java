@@ -54,7 +54,7 @@ public class Robot extends LoggedOpModeRobot {
   private final LoopTimeMonitor loopMonitor = new LoopTimeMonitor();
 
   /** CAN health for the swerve bus — bandwidth problems look like sensor faults without this. */
-  private final CANBusMonitor canBusMonitor = new CANBusMonitor(TunerConstants.kCANBus, "Canivore");
+  private final CANBusMonitor canBusMonitor = new CANBusMonitor(TunerConstants.kCANBus, "CAN_S2");
 
   /** Writes event and match identity into the log so a pile of logs can be triaged. */
   private final MatchMetadataLogger matchMetadataLogger = new MatchMetadataLogger();
