@@ -56,8 +56,39 @@ class VisionIOLimelightTest {
     assertEquals(0, read("limelight-zero-test", 0.1, 0.0).poseObservations.length);
   }
 
+  @Test
+  void ordersFramesByCaptureTime() throws IOException {
+    // The second frame arrives later but was captured about 190 ms earlier.
+    var observations =
+        read("limelight-order-test", frame(0.1, 2.0, 10.0), frame(0.1, 3.0, 200.0))
+            .poseObservations;
+    assertEquals(4, observations.length);
+    assertEquals(3.0, observations[0].averageTagDistance(), 1e-9);
+    assertEquals(2.0, observations[3].averageTagDistance(), 1e-9);
+    // MegaTag 1 stays ahead of MegaTag 2 within a frame.
+    assertEquals(PoseObservationType.MEGATAG_1, observations[0].type());
+    assertEquals(PoseObservationType.MEGATAG_2, observations[1].type());
+  }
+
   private static VisionIOInputs read(String name, double ambiguity, double distance)
       throws IOException {
+    return read(name, frame(ambiguity, distance, 10.0));
+  }
+
+  private static byte[] frame(double ambiguity, double distance, double captureLatencyMillis)
+      throws IOException {
+    return pack(
+        Map.of(
+            "v", 1.0,
+            "tl", 10.0,
+            "cl", captureLatencyMillis,
+            "botpose_wpiblue", NEAR_BLUE_CORNER,
+            "botpose_orb_wpiblue", NEAR_BLUE_CORNER,
+            "botpose_avgdist", distance,
+            "Fiducial", List.of(Map.of("fID", 1.0, "fielded", 1.0, "ambig", ambiguity))));
+  }
+
+  private static VisionIOInputs read(String name, byte[]... frames) {
     assertTrue(HAL.initialize());
     var io = new VisionIOLimelight(name, new Transform3d(), () -> Rotation2d.PI);
     try (var publisher =
@@ -65,23 +96,9 @@ class VisionIOLimelightTest {
             .getTable(name)
             .getRawTopic("results_msgpack")
             .publish("msgpack")) {
-      publisher.set(
-          pack(
-              Map.of(
-                  "v",
-                  1.0,
-                  "tl",
-                  10.0,
-                  "cl",
-                  10.0,
-                  "botpose_wpiblue",
-                  NEAR_BLUE_CORNER,
-                  "botpose_orb_wpiblue",
-                  NEAR_BLUE_CORNER,
-                  "botpose_avgdist",
-                  distance,
-                  "Fiducial",
-                  List.of(Map.of("fID", 1.0, "fielded", 1.0, "ambig", ambiguity)))));
+      for (byte[] frame : frames) {
+        publisher.set(frame);
+      }
       var inputs = new VisionIOInputs();
       io.updateInputs(inputs);
       return inputs;

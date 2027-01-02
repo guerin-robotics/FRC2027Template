@@ -9,6 +9,7 @@ package frc.robot.subsystems.vision.io;
 
 import frc.lib.util.FieldConstants;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -86,6 +87,9 @@ public class VisionIOLimelight implements VisionIO {
           poseObservations, results, PoseEstimateType.MT2_WPIBLUE, PoseObservationType.MEGATAG_2);
     }
     inputs.connected = camera.isConnected();
+    // Frames queue in arrival order. The pose estimator drops newer corrections when it is given an
+    // older one, so hand them over in capture order.
+    poseObservations.sort(Comparator.comparingDouble(PoseObservation::timestamp));
     inputs.poseObservations = poseObservations.toArray(new PoseObservation[0]);
     inputs.tagIds = tagIds.stream().mapToInt(Integer::intValue).toArray();
   }
