@@ -114,8 +114,9 @@ public class Vision implements AutoCloseable {
   }
 
   /**
-   * True when PhotonVision reports calibration for this camera. A connected but uncalibrated camera
-   * contributes nothing and raises no error, so this is worth a registered fault.
+   * True when this camera reports its own calibration. A connected but uncalibrated PhotonVision
+   * camera contributes nothing and raises no error, so this is worth a registered fault. A
+   * Systemcore USB camera still works on Limelight's default calibration, but is less accurate.
    *
    * @param cameraIndex The index of the camera to check.
    */
@@ -140,6 +141,8 @@ public class Vision implements AutoCloseable {
     boolean robotSpinningTooFast =
         Math.abs(RobotState.getInstance().getFieldRelativeVelocity().omega)
             > maxAngularVelocityRadPerSec;
+
+    Pose3d robotPose = new Pose3d(RobotState.getInstance().getEstimatedPose());
 
     // Initialize logging values — ArrayList is faster than LinkedList for iteration and toArray()
     List<Pose3d> allTagPoses = new ArrayList<>();
@@ -253,6 +256,10 @@ public class Vision implements AutoCloseable {
 
       // Log camera metadata
       String cameraKey = "Vision/Camera" + Integer.toString(cameraIndex);
+      if (cameraIndex < robotToCameras.length) {
+        Logger.recordOutput(
+            cameraKey + "/CameraPose", robotPose.transformBy(robotToCameras[cameraIndex]));
+      }
       Logger.recordOutput(cameraKey + "/TagPoses", tagPoses.toArray(new Pose3d[0]));
       Logger.recordOutput(cameraKey + "/RobotPoses", robotPoses.toArray(new Pose3d[0]));
       Logger.recordOutput(

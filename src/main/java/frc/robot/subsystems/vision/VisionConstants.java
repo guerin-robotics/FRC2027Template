@@ -25,6 +25,9 @@ public class VisionConstants {
   // number of VisionIO instances constructed in RobotContainer for ALL THREE modes
   // (REAL, SIM, REPLAY) — replay needs one VisionIO per camera so every camera's
   // logged inputs are replayed.
+  //
+  // USB cameras on the Systemcore do not use these names. Their names are fixed by the port:
+  // Limelight.SYSTEMCORE_USB0 to SYSTEMCORE_USB3. See VisionIOLimelight.
   public static final String camera0Name = "camera0";
   public static final String camera1Name = "camera1";
   public static final String camera2Name = "camera2";
@@ -44,6 +47,9 @@ public class VisionConstants {
   public static final Transform3d robotToCamera1 = new Transform3d();
   public static final Transform3d robotToCamera2 = new Transform3d();
   public static final Transform3d robotToCamera3 = new Transform3d();
+  public static final Transform3d[] robotToCameras = {
+    robotToCamera0, robotToCamera1, robotToCamera2, robotToCamera3
+  };
 
   // ---- Filtering thresholds ----
   //
