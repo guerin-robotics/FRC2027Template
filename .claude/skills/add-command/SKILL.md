@@ -104,5 +104,5 @@ were not asked to.
 
 ## Related
 
-- `.claude/rules/03-commands.md`, `docs/commands-v3.md` — V2 rules, and what each becomes under V3
+- `.claude/rules/03-commands.md`, `docs/commands-v3.md` — the V3 rules, and why each V2 rule became what it did
 - `docs/skills.md` — how to run this skill in sim and on the robot

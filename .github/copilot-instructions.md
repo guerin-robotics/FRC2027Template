@@ -61,19 +61,19 @@ differently, and what breaks if it is wrong. Then stop.
 `compileJava` alone is not enough — it skips the tests.
 
 **The architecture rules are not enforced by anything automated.** The suite is deliberately
-small: it covers CAN ID collisions, `RobotContainer` wiring, vision filtering, and sim
-convergence. Everything below is on you and the reviewer:
+small: it covers CAN ID collisions, `RobotContainer` wiring, vision filtering, and field
+frames. Everything below is on you and the reviewer:
 
 - Hardware (`TalonFX`, `CANcoder`, `SparkMax`) only inside an `*IO*` class.
 - Every subsystem `periodic()` calls `Logger.processInputs()`.
 - No subsystem holds a reference to another subsystem — use `RobotState` or a supplier.
-- `DriverStation.getAlliance()` only inside `AllianceFlipUtil`.
+- `MatchState.getAlliance()` only inside `AllianceFlipUtil`.
 - Controller objects only inside `Triggers.java`.
 - No `extends Command` in `frc.robot.commands`.
 - `frc.lib` depends on nothing in `frc.robot` except `Constants`.
 
-- Every command factory calls `.withName("Subsystem_Action")`.
-- Every `waitUntil()` has a `.withTimeout()`.
+- Every command factory ends in `.named("Subsystem_Action")`; V3 requires a name, so check it is a useful one.
+- Every `waitUntil()` has a timeout argument or a `.withTimeout()`.
 - Setpoints come from `Constants.Setpoints` as factory parameters — never inline, never a
   private field in `RobotContainer`.
 - Whether a value is *correct* — a gain, tolerance or field coordinate. No test in this repo

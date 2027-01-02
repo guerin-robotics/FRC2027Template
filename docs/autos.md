@@ -77,6 +77,10 @@ the Drive pose to blue-origin and the path-start reset to
 [Center/Red](robot-spec.md#field-coordinates). Speeds are robot-relative in both APIs.
 At kickoff, recheck the frames in BLine Web and BLine-Lib before changing the bridge.
 
+**BLine-Lib beta.4 is expected to move to Center/Red.** Do not update the vendordep on its own: the
+bridge above would then convert twice. Follow the
+[beta.4 steps](2027-migration.md#bline-lib-beta4).
+
 **TODO (when BLine releases more 2027 support):** decide whether to author **red-left** and flip
 for blue. We deliberately keep blue-left for now: BLine Web and BLine-Lib are blue-origin and flip
 for red, so red-left authoring would mean inverting BLine's flip and re-exporting every path. A

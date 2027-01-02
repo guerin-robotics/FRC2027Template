@@ -31,12 +31,9 @@ subsystems/drive/ModuleIO.java
 subsystems/drive/ModuleIOTalonFX.java
 subsystems/drive/ModuleIOTalonFXS.java
 subsystems/drive/ModuleIOSim.java
-subsystems/drive/ModuleIOMapleSim.java       maple-sim module (SIM default; see DriveConstants.USE_MAPLE_SIM)
-subsystems/drive/GyroIOMapleSim.java
-subsystems/drive/DriveSimulation.java        the maple-sim physics world and field boundary
 subsystems/drive/GyroIO.java
-subsystems/drive/GyroIOPigeon2.java
-subsystems/drive/GyroIONavX.java
+subsystems/drive/GyroIOPigeon3.java
+subsystems/drive/GyroIOPigeon2.java (spare)
 subsystems/drive/PhoenixOdometryThread.java
 commands/DriveCommands.java
 generated/TunerConstants.java
@@ -69,6 +66,7 @@ subsystems/vision/VisionConstants.java
 subsystems/vision/io/VisionIO.java
 subsystems/vision/io/VisionIOPhotonVision.java
 subsystems/vision/io/VisionIOPhotonVisionSim.java
+subsystems/vision/io/VisionIOLimelight.java (Systemcore USB cameras)
 ```
 
 **Permitted cross-boundary interactions:**
@@ -166,8 +164,8 @@ frc/lib/util/
 │   ├── LoopTimeMonitor.java         loop duration and overrun alert
 │   └── MatchMetadataLogger.java     event and match identity
 ├── Tuning
-│   ├── LoggedTunableNumber.java     logged dashboard setpoints for test-mode tuning commands
-│   └── LoggedTunableBoolean.java    logged dashboard boolean for test-only tooling
+│   ├── LoggedTunableNumber.java     logged dashboard setpoints for Utility-mode tuning commands
+│   └── LoggedTunableBoolean.java    logged dashboard boolean for Utility-mode tooling
 └── Misc
     └── Elastic.java                 dashboard notifications and tabs
 ```

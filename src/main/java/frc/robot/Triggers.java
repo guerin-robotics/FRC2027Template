@@ -187,10 +187,10 @@ public class Triggers {
    * <ul>
    *   <li><b>Utility mode</b> keeps tuning off the field, which never enables it. {@code
    *       LoggedTunableNumber.get()} enforces the same thing on its own side.
-   *   <li><b>The held button</b> is a dead-man switch. Test mode alone is not consent to move: it
-   *       gets enabled in the pit to check one sensor, and without the button every bound mechanism
-   *       would jump to whatever setpoint was left on the dashboard. Let go and the tuning command
-   *       ends.
+   *   <li><b>The held button</b> is a dead-man switch. Utility mode alone is not consent to move:
+   *       it gets enabled in the pit to check one sensor, and without the button every bound
+   *       mechanism would jump to whatever setpoint was left on the dashboard. Let go and the
+   *       tuning command ends.
    * </ul>
    *
    * <p>Each tuning command is to become a {@code @Utility} OpMode, at which point this trigger goes

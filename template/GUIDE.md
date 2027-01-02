@@ -138,9 +138,8 @@ Three things about it are deliberate:
   loop, and the 2026 robot ran closer to 30 Hz than 50 Hz all season. Leave it on through bring-up,
   where it is the whole point; check `LoopTiming/` with it enabled before competition and turn it
   off if the budget is tight.
-- **`SmartDashboard.putData` is called once, in the constructor.** The 2026 `IntakePivotVisualizer`
-  called it inside its update method, re-publishing the Sendable fifty times a second. The dashboard
-  holds a reference and reads through it — once is all it ever needed.
+- **`Telemetry.log` is called every loop, in `update()`.** It publishes the values at that call.
+  This differs from 2026's `SmartDashboard.putData`, which held a reference and needed one call.
 - **The travel-bound markers read from the soft limits**, not from a second copy. A display bound
   that disagrees with the enforced bound draws a reassuring picture of a lie.
 
@@ -388,7 +387,7 @@ src/main/java/frc/robot/
 │   ├── DriveCommands.java    ← carried over; add game alignment commands here
 │   └── [new commands]/       ← static factories, one file per subsystem
 ├── autos/
-│   ├── BLineAutos.java       ← BLine routines, follower gains, event bindings, event bindings
+│   ├── BLineAutos.java       ← BLine routines, follower gains, event bindings
 │   └── AutoPreview.java      ← preview widget and start-pose check; BLine paths live in deploy/autos
 
 frc/lib/

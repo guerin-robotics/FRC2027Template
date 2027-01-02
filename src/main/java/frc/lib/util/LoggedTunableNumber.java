@@ -22,8 +22,8 @@ import org.wpilib.tunable.TunableDouble;
  * command becomes a {@code @Utility} OpMode.
  *
  * <p><b>Use it for setpoints — velocities, positions, voltages — not for gains.</b> Phoenix gains
- * are tuned in Phoenix Tuner X and roboRIO-side gains in simulation with {@code /pid-tune}; either
- * way the result is committed as a plain constant. See {@code docs/tunables.md}.
+ * are tuned in Phoenix Tuner X and Systemcore-side gains in simulation with {@code /pid-tune};
+ * either way the result is committed as a plain constant. See {@code docs/tunables.md}.
  *
  * <pre>
  * private static final LoggedTunableNumber TUNE_RPM = new LoggedTunableNumber("Intake/TuneRpm", 0);

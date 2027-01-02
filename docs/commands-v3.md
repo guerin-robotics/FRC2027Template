@@ -5,11 +5,23 @@
 > jar, not from memory). `.claude/rules/03-commands.md` was rewritten from this document in the
 > same change and is now the rule to follow; this file is the design record — why each rule became
 > what it did — and the list of alpha-8 differences from the alpha-7 text it was first written
-> against. The robot and test sources compile against Beta 1. Re-diff V3 behavior and run the
-> scheduler tests once the vendor updates unblock Gradle.
+> against. The Beta 1 sources were compared on 2027-01-01; see below.
 >
 > **Nothing here has run on Systemcore hardware.** The alpha-8 port built and passed its desktop tests.
 > On alpha-8 the V3 scheduler ran against `Drive` and a BLine `FollowPath` in `RobotContainerSmokeTest`.
+
+## What Beta 1 changed from alpha-8
+
+Compared source to source (`commandsv3-java` `2027.0.0-alpha-8` against `2027.1-1.0-beta`). No rule
+in this document changed.
+
+- **The scheduler's parent, child and conflict bookkeeping was rewritten.** The rules we rely on read
+  the same: equal or higher priority interrupts, a child takes its ancestors' highest priority, a
+  parent chain is left out of its child's conflict checks, and children are canceled with the parent.
+- **`Command` is now a `ComplexTunable`**, so a command can be published as a dashboard button. Do not
+  publish one that moves the robot: it would bypass `Triggers.java` and the Utility gate.
+- **`Mechanism.idleUntil(condition)`** is new.
+- The `CommandNiDs*` controller classes were removed. We use none of them.
 
 ## What alpha-8 changed from the alpha-7 text
 

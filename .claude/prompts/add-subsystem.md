@@ -14,7 +14,7 @@ Add a new subsystem for [MECHANISM NAME].
 
 Hardware:
 - Motor model: [Kraken X60 / Kraken X44], count: [N]
-- Motor: [TalonFX / other] CAN ID [XX] on ["rio" / "Canivore"] bus
+- Motor: [TalonFX / other] CAN ID [XX] on [Systemcore bus A / Systemcore bus B]
 - [Additional motor if follower: TalonFX CAN ID XX, opposes leader: yes/no]
 - Gear ratio: [XX]:1 (motor rotations per mechanism rotation)
 - Mechanism type: [rotating / linear]
@@ -60,7 +60,7 @@ Create:
 Wire the real and sim implementations in RobotContainer under the existing
 real/sim/replay switch — all three branches — and register a FaultMonitor disconnect
 condition per device. Add the CAN IDs to Constants.CanIds,
-with a // CANivore or // RIO CAN comment on each line, and the setpoints above to
+with a // SYSTEMCORE BUS A or // SYSTEMCORE BUS B comment on each line, and the setpoints above to
 Constants.Setpoints. RobotContainer should end up with no bare numbers in it.
 Run ./gradlew build before reporting complete, and ./gradlew run if you
 claim the mechanism works end to end.

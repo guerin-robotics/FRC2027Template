@@ -21,11 +21,11 @@ Process and workflow docs. Nothing in them depends on a particular robot or game
 | [pre-match-checklist.md](pre-match-checklist.md) | Event-day checklist. Structure is ready; fill in the 2027 mechanism checks and device count, then print it |
 | [characterization-and-tuning.md](characterization-and-tuning.md) | Running the FF/wheel-radius/SysId routines and turning their output into gains. Covers the TorqueCurrentFOC units trap, drive and steer specifically, then a general recipe split by velocity vs position control |
 | [third-party-code.md](third-party-code.md) | Where borrowed code came from and what licence it carries. Two files are GPLv3 and the repo has no LICENSE — read before publishing |
-| [tunables.md](tunables.md) | Finding mechanism setpoints with logged dashboard values in Test mode, then writing them into `Constants.Setpoints`; gains and limits remain compiled constants |
+| [tunables.md](tunables.md) | Finding mechanism setpoints with logged dashboard values in Utility mode, then writing them into `Constants.Setpoints`; gains and limits remain compiled constants |
 | [skills.md](skills.md) | How humans use each team skill — what to do in sim, what to do on the robot, and what to double-check. Includes the no-flags rule for tuning and demo behavior |
 | [new-mechanism-bringup.md](new-mechanism-bringup.md) | The ordered path from "the subsystem compiles" to "the mechanism is trusted": what to set before it moves, first open-loop motion, gains, motion profile, tolerances, and writing it all back |
 | [target-alignment.md](target-alignment.md) | How to use `joystickDriveAtAngle` and `driveToPose`, the FieldConstants pattern for turning AprilTag poses into scoring targets, and the sim tests to copy before wiring a new one up |
-| [2027-migration.md](2027-migration.md) | Commands V3 and Systemcore migration, alpha toolchain, vendor compatibility and open bring-up checks |
+| [2027-migration.md](2027-migration.md) | Commands V3 and Systemcore migration, Beta 1 toolchain, AdvantageKit template comparison, vendor compatibility and open bring-up checks |
 | [commands-v3.md](commands-v3.md) | Commands V3 factories, timeouts, Ready → Align → Act, defaults and triggers |
 | [library.md](library.md) | The map of `frc/lib`: devices, autos, commands, utilities, the one IO pattern they all follow, why mechanisms are not in it, and how it relates to 3467's W8-Library. Start here before adding anything shared |
 | [devices.md](devices.md) | Absolute encoder, distance sensor, beam break and lights: wiring each into a subsystem in all three modes, and what `connected` vs `valid` means per sensor |
@@ -37,7 +37,7 @@ Process and workflow docs. Nothing in them depends on a particular robot or game
 
 | Doc | What needs updating |
 |---|---|
-| [VISION_DEBUG_CHECKLIST.md](VISION_DEBUG_CHECKLIST.md) | Camera names (§2) and transforms (§5) are placeholders; vendordep version (§1) and AprilTag layout (§3, §15) are 2026 |
+| [VISION_DEBUG_CHECKLIST.md](VISION_DEBUG_CHECKLIST.md) | Camera names (§2) and transforms (§5) are placeholders; AprilTag layout (§3, §15) is 2026 |
 | [subsystem-ownership.md](subsystem-ownership.md) | Drive and Vision sections are accurate. Add a section per 2027 mechanism as you build it |
 | [hardware-layout.md](hardware-layout.md) | Swerve section is 2026 — regenerate with Tuner X. Mechanism, camera and physical-spec tables are empty |
 

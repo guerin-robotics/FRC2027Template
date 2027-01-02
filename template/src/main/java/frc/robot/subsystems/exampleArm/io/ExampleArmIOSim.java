@@ -29,10 +29,10 @@ import org.wpilib.units.measure.Voltage;
  * and both are worth measuring in CAD — a guessed center of mass makes every sim conclusion about
  * kG meaningless.
  *
- * <p><b>Sim closes its loop on the roboRIO side at 50 Hz</b>, whereas the real Talon runs Motion
- * Magic at 1 kHz on the device. Sim will therefore look slightly softer than hardware. That is a
- * known and acceptable difference: the point of sim is to exercise command logic, catch unit errors
- * and see the mechanism move, not to predict gains.
+ * <p><b>Sim closes its loop in robot code at 50 Hz</b>, whereas the real Talon runs Motion Magic at
+ * 1 kHz on the device. Sim will therefore look slightly softer than hardware. That is a known and
+ * acceptable difference: the point of sim is to exercise command logic, catch unit errors and see
+ * the mechanism move, not to predict gains.
  *
  * <p><b>The travel limits here are the sim's own,</b> derived from the same soft-limit constants
  * the Talon is configured with. Keeping them in step matters — a sim arm that can swing past a

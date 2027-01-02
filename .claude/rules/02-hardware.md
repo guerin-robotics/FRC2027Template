@@ -37,11 +37,11 @@ The 2026 repo had one and it was the fastest way to answer "what is on ID 14?".
 ## CAN Bus Assignment Rules
 
 Systemcore has five native CAN buses (`CANPort.CAN_S0`–`CAN_S4`) and **no `"rio"` bus**. Phoenix
-27 constructs a bus with `new CANBus(CANPort)`; the CANivore is still `new CANBus("Canivore")`.
+27 constructs a bus with `new CANBus(CANPort)`. The 2027 robot has no CANivore.
 
 | Bus | What belongs on it | Why |
 |---|---|---|
-| `TunerConstants.kCANBus` (`"Canivore"`) | All swerve devices (drive, steer, encoders, Pigeon2) | Low-latency, deterministic; swerve odometry needs sub-ms jitter |
+| `TunerConstants.kCANBus` (`CAN_S2`) | All swerve devices (drive, steer, encoders, Pigeon 3), and nothing else | Odometry needs steady timing and bandwidth, and CAN FD mode works on this port only |
 | `Constants.CanIds.MECHANISM_BUS_A` (`CAN_S0`) | Mechanism devices — **placeholder, not measured** | Sufficient for non-odometry-critical control |
 | `Constants.CanIds.MECHANISM_BUS_B` (`CAN_S1`) | Mechanism devices — **placeholder, not measured** | The 2027 robot is expected to use at least two Systemcore buses; which devices go on which is not decided |
 
@@ -49,11 +49,18 @@ Systemcore has five native CAN buses (`CANPort.CAN_S0`–`CAN_S4`) and **no `"ri
 mechanism ID as sharing one bus, which is stricter than needed; give it a per-ID bus when IDs are
 assigned to buses.
 
+**`CAN_S2` runs CTRE's experimental CAN FD mode**, which gives 250 Hz odometry. It needs the
+`ctre-canfd` package on the Systemcore, and `TunerConstants.kCANSpeedStatus` turns it on. That line
+must run before any device is constructed, and Tuner X does not generate it, so keep it when merging
+an export. If it fails, the port stays on CAN 2.0 with 100 Hz odometry and `FaultMonitor` reports
+"CAN_S2 not running CAN FD". CTRE recommends keeping a CANivore ready in case the mode misbehaves. To
+go back to CAN 2.0, change `CANFD_CTRE` to `CAN2_1Mbps` and remove that fault.
+
 When adding a CAN device:
 
 1. Decide the bus intentionally
 2. Add the ID constant to the constants class
-3. Add a comment on the constant line: `// CANivore`, `// SYSTEMCORE BUS A` or `// SYSTEMCORE BUS B`
+3. Add a comment on the constant line: `// SYSTEMCORE BUS A` or `// SYSTEMCORE BUS B`
 4. Document it in `docs/hardware-layout.md`
 
 ---
@@ -377,7 +384,7 @@ worth having and they answer different questions:
 | Records | What the code saw — `@AutoLog` inputs at loop rate | What the devices did — every Phoenix signal at device rate |
 | Includes | Only what you chose to read | Internal control-loop state the code never reads |
 | Enables | Deterministic replay | CTRE Tuner X SysId, deep device diagnosis |
-| CAN cost | n/a | None — recording happens on the CANivore |
+| CAN cost | n/a | None — it records the status frames already on the bus |
 
 When a Kraken misbehaves and the AdvantageKit log shows the command was correct, the hoot file
 is where the answer is.
@@ -390,17 +397,18 @@ worse to fill. Set `ENABLED = false` in that class to turn it off entirely.
 
 ---
 
-## Pigeon2 (Gyro)
+## Pigeon 3 (Gyro)
 
-- Lives on the CANivore with the swerve modules; ID is set in `TunerConstants`
-- `GyroIOPigeon2` implementation — do not modify unless there is a hardware problem
+- Lives on `CAN_S2` with the swerve modules; ID is set in `TunerConstants`
+- `GyroIOPigeon3` implementation — do not modify unless there is a hardware problem.
+  `GyroIOPigeon2` is kept as a spare; swap the class in `RobotContainer` to use one
 - Yaw data is consumed by `PhoenixOdometryThread` at odometry frequency
 - Yaw velocity is consumed by `Vision` for the angular velocity rejection filter
 
 If the gyro drifts or reads incorrectly:
 
-- Check that the Pigeon2 is firmly mounted (vibration causes drift)
-- Check CANivore bus health in CTRE Tuner X
+- Check that the Pigeon 3 is firmly mounted (vibration causes drift)
+- Check `CAN_S2` bus health in CTRE Tuner X
 - Do not adjust yaw offset in code — use `drive.setPose()` to reset field position
 
 ---

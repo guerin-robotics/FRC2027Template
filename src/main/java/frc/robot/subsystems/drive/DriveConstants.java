@@ -20,8 +20,8 @@ public class DriveConstants {
    * Exponent applied to the rotation joystick axis before scaling to angular velocity.
    *
    * <p>1.0 is linear; higher values give finer control near center at the cost of responsiveness.
-   * This is mutable so a dashboard driver-preset chooser can set it at {@code teleopInit} — the
-   * 2026 drivers ran 1.35 and 2.0.
+   * This is mutable so a dashboard driver-preset chooser can set it when teleop starts — the 2026
+   * drivers ran 1.35 and 2.0.
    */
   public static double rotationExponent = 2.0;
 }

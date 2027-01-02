@@ -35,13 +35,40 @@ Cancel and open the Beta 1 branch. The importer replaces `build.gradle` (droppin
 Lombok and Spotless), deletes most vendor manifests and keeps the old `setOrigin` tag shift.
 
 - Install the Beta 1 BLine-Lib and Grapple manifests when their compatible binaries ship.
-- Run `./gradlew build`, re-diff Commands V3 behavior and re-check the BLine-Lib and BLine
+- Run `./gradlew build` and re-check the BLine-Lib and BLine
   Web coordinate frames with the updated release.
 - Confirm the PhotonVision coprocessor version and field layout match photonlib and the robot.
 - Use the Systemcore `2027.1.0-beta` image, Driver Station `2027.1.0-beta`, and Phoenix
   27.0.x device firmware for bring-up. Phoenix auto-starts hoot logging
   by default; `PhoenixSignalLogger` turns that off. Confirm on Systemcore that no hoot file appears
   while disabled or in `/home/systemcore/logs`.
+
+### Checked on 2027-01-01
+
+Gradle still refuses this checkout. To see what lies behind that, a throwaway clone had the two
+legacy manifests relabelled for `2027.1-1`. There, `spotlessCheck`, `build` and the opt-in scaffold
+tests all passed (46 tests). The pinned BLine-Lib and Grapple binaries therefore load and run with
+Beta 1 on a desktop. Nothing was tested on Systemcore, and the manifests here stay pinned.
+
+WPILib, AdvantageKit, Phoenix 6 and PhotonVision are each on their latest 2027 release. BLine-Lib and
+Grapple have no newer release to move to.
+
+Values sent with `Telemetry.log` are published under `/Telemetry/`, not `/SmartDashboard/`. The
+Elastic layout now reads the pre-match checklist there.
+
+### BLine-Lib beta.4
+
+Not released yet. This is from its `wpilib-2027` branch on 2027-01-01, so check the release notes.
+Beta.4 moves BLine to WPILib's Center/Red origin. Updating the vendordep alone would convert every
+pose twice, and **the robot would drive to the wrong place with no error**. In the same change:
+
+- Remove `convertFieldFrame` from `BLineAutos`: the pose read, the pose reset and both logging
+  consumers. `AutoPreview` still has to convert for Elastic's Blue Wall widget.
+- Update `BLineFieldFrameTest`, `AutoPreviewTest` and any frame checks in `RobotContainerSmokeTest`.
+- Convert existing paths in BLine Web. Beta.4 expects `path_elements` to hold a `field_center` list
+  and refuses the old plain arrays. Older BLine editors cannot open the new files.
+- Recheck the flip. Beta.4 follows `FlippingUtil.symmetryType`, and `fieldSizeX` / `fieldSizeY` are gone.
+- Check a start pose and a full path for both alliances and both sides before driving.
 
 ## How the alpha port was done — and where it departed from the plan below
 
@@ -63,19 +90,48 @@ Four things in the original gates were resolved by decision, not by evidence:
   `LoggedDashboardChooser`, and the OpMode selection is logged by `LoggedOpModeRobot`.
 - **maple-sim.** It has no 2027 build (the previous dependency was `v0.4.0-beta` for WPILib 2026), so the maple-sim
   drivetrain was moved to `template/deferred/maple-sim/` with a README on restoring it. Simulation
-  uses the per-module `ModuleIOSim`. NavX was dropped (the robot uses a Pigeon2).
+  uses the per-module `ModuleIOSim`. NavX was dropped (the robot uses a Pigeon 3).
 
 ---
 
 ## AdvantageKit Drive and Vision templates
 
-AdvantageKit's 2027 alpha ships a skeleton project. The official 2027 TalonFX(S) swerve
-and Vision templates are pending. This branch ports the team's existing Tuner X module
-IO, Phoenix odometry, PhotonVision IO and vision filters to the alpha stack. The existing
-swerve values are for the 2026 chassis and require a fresh Tuner X export for the 2027 robot.
-Compare both subsystems again when AdvantageKit publishes the 2027 templates.
+**2027 drivetrain.** All swerve devices are on Systemcore `CAN_S2` with no CANivore, the gyro is a
+Pigeon 3 and the steer motors are Kraken X44s. `TunerConstants` follows the structure of CTRE's Beta 1
+[generator output](https://github.com/CrossTheRoadElec/Phoenix6-Examples/tree/2027_beta1/java/SwerveWithPathPlanner)
+and keeps this team's values and notes. `PhoenixOdometryThread` now waits for all signals on CAN 2.0
+as well, which Phoenix 6 2027 supports on every Systemcore bus.
+
+AdvantageKit `27.0.0-beta-1` ships Skeleton and Vision templates. The **TalonFX(S) swerve template
+is not released for 2027**, but its source is on AdvantageKit's `main` branch. This repo was compared
+with that source on 2027-01-01 (commit `15ba094`). Compare again when the template ships. The swerve
+values here are the 2026 chassis's and need a fresh Tuner X export.
+
+**Differences not adopted.** Each changes drive code, so each needs a decision:
+
+| Area | AdvantageKit | Here |
+|---|---|---|
+| Module `connected` | Derived from its module signals | Also includes the 4 Hz temperature and sticky-fault signals, which `.claude/rules/02-hardware.md` says not to do. The 0.5 s debounce hides most of it |
+| Gyro samples in `Drive.periodic()` | Used only if there are as many as the module samples | Checks only that the gyro is connected, so a short queue would throw |
+| `PhoenixOdometryThread` | Uses each signal's own timestamp | Uses the current time minus average latency |
+| Wheel speed limiting | Also limits by chassis linear and angular speed | Limits by wheel speed only |
+| Odometry rate | 200 Hz | 250 Hz on CAN FD; 100 Hz on CAN 2.0. Both are CTRE's defaults |
+| Gyro | Pigeon 2, Pigeon 3, NavX, Redux or the Systemcore IMU | Pigeon 3, with Pigeon 2 kept as a spare |
+| Log keys | `SwerveModuleVelocities/`, `SwerveChassisVelocities/` | `SwerveStates/`, `SwerveChassisSpeeds/`, which the saved layout uses |
+
+**Vision** was compared with the template source as of 2026-12-30 (commit `ec2ef3a`). Its new
+per-camera `CameraPose` output is adopted, and so is its Limelight IO, for USB cameras on the
+Systemcore. Ours reads the blue-origin pose and converts it. The template uses Limelight's centered
+pose, which [Limelight says](https://github.com/REVrobotics/SystemCoreTesting/blob/main/LimelightVision.md)
+still works as it did in 2026, so it is rotated 180° from Center/Red. Limelight plans to change
+frames, so recheck `VisionIOLimelight` on every WPILib update. Not adopted: `@GenerateBlank`, which
+only replaces the empty IO classes used in replay.
+
+**Deliberate differences:** vision thresholds tuned on 2026 logs, torque and supply current logging,
+pose sanity alerts, checked Phoenix config writes, and explicit `periodic()` calls.
+
 [AdvantageKit installation](https://docs.advantagekit.org/getting-started/installation/) ·
-[Systemcore alpha notes](https://github.com/wpilibsuite/SystemCoreTesting/blob/main/AdvantageKit.md)
+[Systemcore notes](https://github.com/wpilibsuite/SystemCoreTesting/blob/main/AdvantageKit.md)
 
 ---
 
@@ -178,7 +234,9 @@ Two ways forward, decide once:
 
 ---
 
-## Vendor readiness — the real gate
+## Vendor readiness — the alpha audit
+
+> **Historical.** This is the September 2026 audit. For current versions see [Beta 1](#beta-1).
 
 As of the audit date. The matrix lives in
 [SystemCoreTesting](https://github.com/wpilibsuite/SystemCoreTesting/blob/main/README.md); the
@@ -209,6 +267,9 @@ PhotonVision and AdvantageKit rows were checked against their own tags.
 ---
 
 ## Phoenix 6: mostly already handled
+
+> **Historical, and done.** `RIO_BUS` is now `MECHANISM_BUS_A` / `MECHANISM_BUS_B`, built with
+> `new CANBus(CANPort)`.
 
 Phoenix `26.50.0-alpha-1` **removed** the device constructors taking a CAN bus *string*, and those
 taking a device ID with no bus at all.
@@ -268,16 +329,18 @@ Done on `feature/2027-v3`:
 - [ ] **Run it on Systemcore.** Deploy, enable, drive on blocks, check `LoopTiming/` and CAN
       utilisation. Until then every statement in this repo about 2027 behavior is from source and
       desktop tests.
-- [ ] **Regenerate `TunerConstants` with Tuner X 2027** for the real robot. The file was edited only
-      enough to compile (`new CANBus("Canivore")`, `.withNetwork(kCANBus)`); its values are 2026's.
+- [ ] **Regenerate `TunerConstants` with Tuner X 2027** for the real robot. The file was edited to
+      match the generator's structure and the 2027 bus, gyro and steer motor; its other values are 2026's.
 - [ ] **JVM heap and GC flags** — dropped for Systemcore; measure, then set.
-- [ ] **Decide which devices go on which Systemcore bus** and update `Constants.CanIds`,
+- [ ] **Decide which mechanisms go on which Systemcore bus** (swerve is on `CAN_S2`) and update `Constants.CanIds`,
       `docs/hardware-layout.md` and `CanIdUniquenessTest` (which treats all mechanism IDs as one bus).
-- [ ] **Re-diff V3 and re-check BLine when the Beta 1 vendor manifests ship.**
+- [x] **Re-diff V3** against the Beta 1 sources. See [commands-v3.md](commands-v3.md).
+- [ ] **Update BLine-Lib and Grapple** when Beta 1 manifests ship. Read
+      [BLine-Lib beta.4](#bline-lib-beta4) first.
 - [ ] **maple-sim**: add back when it ships a 2027 build (`template/deferred/maple-sim/README.md`).
 - [x] **CI**: the integration PR passed on the hosted runner.
 - [ ] **Telemetry backend**: confirm the `Auto Preview` and `Visualizer` widgets actually appear on a
-      dashboard; `Telemetry.log` has no backend in the unit tests.
+      dashboard, under `/Telemetry/`; `Telemetry.log` has no backend in the unit tests.
 - [ ] **Phoenix online update URL**: CTRE's 2027 latest manifest URL currently returns 404.
       Select the pinned Phoenix release from WPILib's Vendor Dependencies list if needed.
 - [ ] **Controller input current** for `BatteryLogger`: Systemcore exposes none.

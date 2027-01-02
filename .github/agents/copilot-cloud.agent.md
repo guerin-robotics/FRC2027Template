@@ -104,10 +104,10 @@ They are in [`.claude/rules/01-architecture.md`](../../.claude/rules/01-architec
 [`03-commands.md`](../../.claude/rules/03-commands.md) — read them rather than working from a
 summary here. A summary is a second copy, and second copies drift.
 
-**Nothing automated enforces them** — the test suite covers CAN IDs, wiring and motor-config
-safety values, not architecture. A violation reaches a human reviewer, or it reaches the
-robot. Five that are missed most often: every command factory calls `.withName("Subsystem_Action")`;
-every `waitUntil()` has a `.withTimeout()`; setpoints come from `Constants.Setpoints` as factory
+**Nothing automated enforces them** — the test suite covers CAN IDs, wiring, vision
+filtering and field frames, not architecture. A violation reaches a human reviewer, or it reaches the
+robot. Five that are missed most often: every command factory ends in `.named("Subsystem_Action")`;
+every `waitUntil()` has a timeout; setpoints come from `Constants.Setpoints` as factory
 parameters, never inline; hardware stays inside `*IO*` classes; and IO implementations sit where
 the existing subsystem puts them — `vision/` uses an `io/` subfolder, `drive/` does not, and both
 are current.
@@ -117,13 +117,13 @@ are current.
 - Add comments when introducing new concepts or non-obvious logic — the students will read this
 - Follow the existing file and class naming conventions (e.g., `VisionIO`, `VisionIOPhotonVision`, `VisionIOPhotonVisionSim`)
 - Keep subsystem `periodic()` methods focused on logging and sensor updates; put behavior logic in commands
-- Use `Commands.sequence()`, `Commands.parallel()`, `deadlineWith()`, etc. for command compositions — avoid complex logic inside a single command's `execute()`
+- Use `Command.sequence()`, `Command.parallel()`, `Command.race()`, etc. for command compositions — avoid complex logic inside a single command body
 
 ### What NOT to do
 - Do not use magic numbers — define named constants
 - Do not hardcode CAN IDs or port numbers in subsystem or command classes
 - Do not access vendor APIs (`TalonFX`, `SparkMax`) outside of IO implementations
-- Do not leave motors running when a command ends or is interrupted (the `onEnd` of `Commands.startEnd`, or `finallyDo`) unless intentional and documented
+- Do not leave motors running when a command ends or is interrupted (use `whenExited`) unless intentional and documented
 - Do not create workaround scripts or temporary files in the repo root — put temporary work in `/tmp`
 - Do not modify unrelated code — surgical, focused changes only
 
@@ -202,7 +202,7 @@ subsystems/
     <Name>.java              ← logic only, zero hardware imports
     <Name>Constants.java     ← gains, ratios, limits, getFXConfig(), Sim block
     <Name>Visualizer.java    ← position mechanisms only
-commands/<Name>Commands.java ← static factories, all .withName()'d
+commands/<Name>Commands.java ← static factories, all .named(...)'d
 ```
 
 Copy the matching scaffold from `template/src/` (`exampleRoller`, `exampleArm`, `exampleLift`),

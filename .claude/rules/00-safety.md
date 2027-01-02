@@ -18,7 +18,7 @@ before any code is written. If unsure whether a change falls here, it does.
 ### CAN Configuration
 
 - **CAN IDs** — wrong ID silently controls the wrong motor
-- **CAN bus assignment** (CANivore vs rio) — wrong bus means the device is invisible
+- **CAN bus assignment** (which Systemcore bus) — wrong bus means the device is invisible
 - **Motor inversion flags** — an inverted drive motor causes uncontrolled swerve rotation
 - **Steer encoder offsets** — incorrect offset = all swerve modules point the wrong direction
 

@@ -82,7 +82,7 @@ public class ExampleArmIOReal implements ExampleArmIO {
   public ExampleArmIOReal() {
     // TODO: add the real IDs to Constants.CanIds, and pick the bus deliberately — MECHANISM_BUS_A
     // here, or
-    // TunerConstants.kCANBus for the CANivore.
+    // TunerConstants.kCANBus for the drive bus.
     //
     // Claim every ID before constructing its device. A duplicate then stops boot with both owners
     // named, instead of two devices half-working on one ID.

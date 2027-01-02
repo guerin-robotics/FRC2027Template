@@ -46,7 +46,7 @@ motor direction, and explore Phoenix device gains. The robot reapplies its compi
 at startup, so a Tuner X edit is exploratory. Copy the selected value into the mechanism's constants
 file and commit it; the next boot then reproduces the reviewed value.
 
-WPILib controllers on the roboRIO, such as the drive heading and pose controllers, are not tuned in
+WPILib controllers on Systemcore, such as the drive heading and pose controllers, are not tuned in
 Phoenix Tuner X. Tune those in simulation with `/pid-tune`, then commit the selected constants.
 
 Never adjust current limits, soft limits, encoder calibration, inversion, or other protection values
@@ -62,5 +62,5 @@ such as `ExampleArm/Tune/PositionDeg`; do not use an unqualified key like `kP`.
 
 - `docs/new-mechanism-bringup.md` — measured bring-up sequence and setpoint transcription
 - `docs/characterization-and-tuning.md` — characterization order and TorqueCurrentFOC units
-- `.claude/skills/pid-tune/SKILL.md` — sim-based tuning for roboRIO-side controllers
+- `.claude/skills/pid-tune/SKILL.md` — sim-based tuning for Systemcore-side controllers
 - `.claude/rules/00-safety.md` — hard stops and safety classification

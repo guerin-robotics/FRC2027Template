@@ -59,7 +59,7 @@ public final class Constants {
   /** Which mode to use when not on a real robot. Change to {@link Mode#REPLAY} to replay a log. */
   public static final Mode simMode = Mode.SIM;
 
-  /** Resolved mode. Always {@link Mode#REAL} on a roboRIO. */
+  /** Resolved mode. Always {@link Mode#REAL} on Systemcore. */
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 
   public static enum Mode {
@@ -80,7 +80,7 @@ public final class Constants {
   public static boolean disableHAL = false;
 
   // There is deliberately no tuning-mode flag. Dashboard tunables are always published, and only
-  // a tuning command — one that runs in test mode and never on the field — may read one. Match
+  // a tuning command — one that runs in Utility mode and never on the field — may read one. Match
   // code reads compiled values from Setpoints below. See docs/tunables.md.
 
   // ============================================================================================
@@ -98,14 +98,15 @@ public final class Constants {
    *
    * <pre>
    * // CORRECT
-   * new TalonFX(Constants.CanIds.MECHANISM_LEADER, "rio");
+   * new TalonFX(Constants.CanIds.MECHANISM_LEADER, Constants.CanIds.MECHANISM_BUS_A);
    *
    * // WRONG
-   * new TalonFX(30, "rio");
+   * new TalonFX(30, new CANBus(CANPort.CAN_S0));
    * </pre>
    *
-   * <p><b>Comment the bus on every line</b> — {@code // CANivore} or {@code // RIO CAN}. The bus is
-   * not visible from the number, and a device on the wrong bus is simply not found at startup.
+   * <p><b>Comment the bus on every line</b> — {@code // SYSTEMCORE BUS A} or {@code // SYSTEMCORE
+   * BUS B}. The bus is not visible from the number, and a device on the wrong bus is simply not
+   * found at startup.
    *
    * <p>Mirror every entry into {@code docs/hardware-layout.md} as it is assigned. That table is how
    * you answer "what is on ID 14?" while someone is holding a wire.
@@ -118,16 +119,16 @@ public final class Constants {
      * Systemcore's native CAN buses for mechanisms (there is no "rio" bus on Systemcore).
      *
      * <p>TODO: PLACEHOLDERS, NOT MEASURED. The 2027 robot is expected to use at least two
-     * Systemcore buses plus the CANivore; which devices sit on {@code A} and which on {@code B} is
-     * not decided. Until it is, every mechanism uses {@code A}. Pick the bus per device when wiring
-     * is fixed, record it in {@code docs/hardware-layout.md}, and change the {@code CANPort}s here
-     * if the harness lands on different connectors. {@code CanIdUniquenessTest} still treats every
-     * mechanism ID as sharing one bus, which is stricter than needed; give it a per-ID bus once IDs
-     * are assigned to buses.
+     * Systemcore buses besides the drive bus; which devices sit on {@code A} and which on {@code B}
+     * is not decided. Until it is, every mechanism uses {@code A}. Pick the bus per device when
+     * wiring is fixed, record it in {@code docs/hardware-layout.md}, and change the {@code
+     * CANPort}s here if the harness lands on different connectors. {@code CanIdUniquenessTest}
+     * still treats every mechanism ID as sharing one bus, which is stricter than needed; give it a
+     * per-ID bus once IDs are assigned to buses.
      *
      * <p>Use these {@code CANBus} objects rather than a name string: constructing a {@code CANBus}
-     * per device wastes work at startup. The CANivore bus is {@code TunerConstants.kCANBus} —
-     * swerve owns it, and anything else placed there needs a documented reason (see {@code
+     * per device wastes work at startup. The drive bus is {@code TunerConstants.kCANBus} — swerve
+     * owns it, and anything else placed there needs a documented reason (see {@code
      * .claude/rules/02-hardware.md}).
      */
     public static final CANPort MECHANISM_PORT_A = CANPort.CAN_S0;
@@ -149,11 +150,11 @@ public final class Constants {
     // number, and a device on the wrong bus is simply not found at startup. IDs 0-12 belong to
     // swerve (see TunerConstants), so mechanisms start at 20.
     //
-    //   public static final int INTAKE_ROLLER_LEADER = 20;   // RIO CAN
+    //   public static final int INTAKE_ROLLER_LEADER = 20;   // SYSTEMCORE BUS A
   }
 
   /**
-   * roboRIO DIO ports: beam breaks, limit switches, anything wired to the DIO header.
+   * Systemcore DIO ports: beam breaks, limit switches, any digital input.
    *
    * <p>Like {@link CanIds}, never inline a port number in an IO constructor, and mirror every entry
    * into {@code docs/hardware-layout.md}. Two inputs on one port is the DIO version of a duplicate
@@ -216,7 +217,7 @@ public final class Constants {
     // editing Triggers.java and nothing else. No call site has to change.
     //
     // If you rebuild it, read docs/drive-controller-mode.md first — particularly the part about
-    // latching the selection in teleopInit() rather than polling it, and the drift bug that
+    // latching the selection when teleop starts rather than polling it, and the drift bug that
     // comes from one command reading a controller object directly while everything else uses
     // the suppliers.
   }
@@ -270,10 +271,10 @@ public final class Constants {
    * a fresh one:
    *
    * <pre>
-   * Commands.waitUntil(mechanism::isReady).withTimeout(Waits.MECHANISM_READY_SECONDS),
-   * Commands.waitUntil(isAligned)
-   *     .withTimeout(Waits.TOTAL_TIMEOUT_SECONDS - Waits.MECHANISM_READY_SECONDS),
-   * act()
+   * var ready = co.waitUntil(mechanism::isReady, Seconds.of(Waits.MECHANISM_READY_SECONDS));
+   * var aligned = co.waitUntil(isAligned,
+   *     Seconds.of(Waits.TOTAL_TIMEOUT_SECONDS - Waits.MECHANISM_READY_SECONDS));
+   * co.await(act);
    * </pre>
    */
   public static final class Waits {

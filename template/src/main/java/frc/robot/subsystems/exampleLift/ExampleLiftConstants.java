@@ -596,7 +596,7 @@ public class ExampleLiftConstants {
    * guess. Gains that behave well against that model are frequently wrong on hardware, and gains
    * measured on hardware often will not converge in sim.
    *
-   * <p><b>A separate set on purpose.</b> The sim closes its loop on the roboRIO with these, while
+   * <p><b>A separate set on purpose.</b> The sim closes its loop in robot code with these, while
    * the robot runs Motion Magic on the Talon with the real gains above. Tuning these tunes the
    * simulation, not the robot.
    */

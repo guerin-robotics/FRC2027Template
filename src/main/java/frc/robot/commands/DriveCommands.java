@@ -65,7 +65,7 @@ public class DriveCommands {
   // describe the 2026 robot's mass and MOI; treat them as a starting point, not a given.
   //
   // Plain constants, not dashboard tunables. Gains are not tuned live on this robot (see
-  // docs/tunables.md): a roboRIO-side controller like this one is tuned in simulation with
+  // docs/tunables.md): a Systemcore-side controller like this one is tuned in simulation with
   // /pid-tune and the result committed here. A live-tunable gain would be live in every match.
   //
   // Static, so every command built by this class shares one controller. Sharing is safe because

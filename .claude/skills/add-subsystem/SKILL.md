@@ -265,7 +265,7 @@ This split is the one most often gotten wrong. See `.claude/rules/03-commands.md
 | Value | Goes in |
 |---|---|
 | Gains, gear ratios, current limits, soft limits, tolerances, sim model | `<Name>Constants.java` |
-| CAN IDs | `Constants.CanIds`, with `// RIO CAN` or `// CANivore` on each line |
+| CAN IDs | `Constants.CanIds`, with `// SYSTEMCORE BUS A` or `// SYSTEMCORE BUS B` on each line |
 | Setpoints — what it is commanded to | `Constants.Setpoints` |
 | Command timeouts | `Constants.Waits` |
 
@@ -275,7 +275,7 @@ copy selected values into code and commit them. Gear ratio and `MAX_SPEED_RPM` a
 they describe the machine, not a knob.
 
 Do not add a live config-push loop to `*IOReal`. The only dashboard tunables are mechanism
-setpoints read by the scaffold's test-mode `tune*` command. See `docs/tunables.md`.
+setpoints read by the scaffold's Utility-mode `tune*` command. See `docs/tunables.md`.
 
 **`RobotContainer` must end up with no bare numbers in it.** If a unit import is still
 needed there, a setpoint was left behind.

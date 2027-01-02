@@ -11,7 +11,7 @@ This repo vendors three tools under `tools/` (see [tools/README.md](../../tools/
 |---|---|---|
 | ClaudeScope | [tools/ClaudeScope/](../../tools/ClaudeScope/) | Read `.wpilog` files + query live NT4; gives tuning recommendations |
 | wpilib-agent-tools | [tools/wpilib-agent-tools/](../../tools/wpilib-agent-tools/) | Python CLI for sim sandboxes, WPILOG analysis, graphs, math/stats |
-| log-sync | [tools/log-sync/](../../tools/log-sync/) | Pulls match logs off the roboRIO to Google Drive between matches |
+| log-sync | [tools/log-sync/](../../tools/log-sync/) | Pulls match logs off the robot controller to Google Drive between matches |
 
 ---
 

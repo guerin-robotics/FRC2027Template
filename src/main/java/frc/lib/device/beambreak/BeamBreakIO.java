@@ -3,7 +3,7 @@ package frc.lib.device.beambreak;
 import org.littletonrobotics.junction.AutoLog;
 
 /**
- * A beam break: a roboRIO digital input or a LaserCAN on the robot, a supplier in simulation,
+ * A beam break: a Systemcore digital input or a LaserCAN on the robot, a supplier in simulation,
  * {@code new BeamBreakIO() {}} in replay.
  */
 public interface BeamBreakIO {

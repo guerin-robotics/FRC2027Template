@@ -38,8 +38,8 @@ existed, not just what it did. It is worth the half hour.
 |---|---|
 | Framework | WPILib 2027 Beta 1 on Systemcore |
 | Logging / replay | AdvantageKit (`LoggedOpModeRobot`, IO layer, `@AutoLog`) |
-| Motor control | CTRE Phoenix 6 (TalonFX, TalonFXS, CANcoder, Pigeon2) |
-| Vision | PhotonVision over NetworkTables |
+| Motor control | CTRE Phoenix 6 (TalonFX, TalonFXS, CANcoder, Pigeon 3) |
+| Vision | PhotonVision over NetworkTables, or USB cameras on the Systemcore (`VisionIOLimelight`) |
 | Paths | BLine-Lib (`FollowPath`, paths from BLine Web in `deploy/autos`), BLine autos only for now |
 | Distance sensing | CTRE CANrange (Phoenix 6), Grapple LaserCAN (`libgrapplefrc`) |
 | Dashboard | Elastic + AdvantageScope |
@@ -81,7 +81,7 @@ TODO — add mechanism packages as they are created.
 Summarized here; authoritative version is `.claude/rules/01-architecture.md`.
 
 - Every subsystem wraps hardware behind an IO interface; hardware objects exist only in IO
-  implementations (each mechanism's own `*IOReal`, `ModuleIOTalonFX` / `GyroIOPigeon2` /
+  implementations (each mechanism's own `*IOReal`, `ModuleIOTalonFX` / `GyroIOPigeon3` /
   `VisionIOPhotonVision` for drive and vision). This is what makes log replay work.
 - No subsystem holds a reference to another subsystem. Shared state goes through
   `RobotState`; one-off values go through a `Supplier` passed at construction.
@@ -89,7 +89,7 @@ Summarized here; authoritative version is `.claude/rules/01-architecture.md`.
   `.named(...)`.
 - Exactly one `SwerveDrivePoseEstimator`, inside `Drive`. `RobotState` delegates to it.
 - `TunerConstants` is the sole source of truth for drivetrain geometry and gains.
-- Never call `DriverStation.getAlliance()` in a hot path — use `AllianceFlipUtil`.
+- Never call `MatchState.getAlliance()` in a hot path — use `AllianceFlipUtil`.
 - Every `waitUntil` has an explicit timeout.
 
 **None of these are checked automatically.** They are enforced by review, using
@@ -141,7 +141,7 @@ remembering which of the two a value lived in while a match clock was running. T
 Constants
 ├── Mode / simMode / currentMode   runtime mode selection
 ├── disableHAL                     unit-test escape hatch
-├── CanIds                         every non-swerve CAN ID, each with // CANivore or // assigned Systemcore port
+├── CanIds                         every non-swerve CAN ID, each with its assigned Systemcore bus
 ├── Setpoints                      voltages, velocities, positions a mechanism is commanded to
 ├── Waits                          every command timeout — nothing inline
 └── Thresholds                     alignment tolerances, readiness bands
@@ -172,7 +172,7 @@ here; the 2026 spec did and the two drifted.
 
 **Structure.** Four `Module`s (FL, FR, BL, BR), each a `ModuleIO` + closed-loop control,
 plus a `GyroIO`. `PhoenixOdometryThread` samples drive position, steer position, and gyro
-yaw at 250 Hz on CAN FD (100 Hz otherwise) into timestamped queues. `Drive.periodic()`
+yaw at 250 Hz (100 Hz if CAN FD fails to start on `CAN_S2`) into timestamped queues. `Drive.periodic()`
 drains those queues under `odometryLock` and feeds `poseEstimator.updateWithTime()`.
 
 ### Field coordinates
@@ -186,6 +186,7 @@ width. Drive includes its existing off-field alert margin.
 
 WPILib 2027 Beta 1 ships the AprilTag layout in Center/Red. `FieldConstants` loads it
 directly, and PhotonVision uses the same frame when the coprocessor uses a matching layout.
+Limelight still reports its 2026 frames, so `VisionIOLimelight` converts from blue-origin.
 The blue-corner conversion in either direction is `(L/2 − x, W/2 − y, heading + π)`
 using the official layout dimensions.
 
@@ -385,7 +386,7 @@ No game logic here. Ever.
 | `LoggedTrigger` | Trigger wrapper that logs its own state |
 | `Elastic` | Dashboard notifications and tab switching |
 | `ThrowingRunnable` | Functional interface for throwing config calls |
-| `LoggedTunableNumber` / `LoggedTunableBoolean` | Logged dashboard values; only test-mode tuning commands may read these — see [tunables.md](tunables.md) |
+| `LoggedTunableNumber` / `LoggedTunableBoolean` | Logged dashboard values; only Utility-mode tuning commands may read these — see [tunables.md](tunables.md) |
 | `MotorSpecs` | Motor free speeds and sim gearboxes from WPILib's `DCMotor` |
 | `CommandLogger`, `LoopTimeMonitor`, `CANBusMonitor`, `FaultMonitor`, `MatchMetadataLogger`, `PhoenixSignalLogger` | Instrumentation — see the README table |
 

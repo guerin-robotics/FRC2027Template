@@ -139,8 +139,9 @@ moves the robot as needing a human at the driver station.
 **Subsystems**
 
 - `subsystems/drive` — full AdvantageKit swerve: `Drive`, `Module`, `PhoenixOdometryThread`,
-  and IO implementations for TalonFX, TalonFXS, sim, and replay. Gyro IO for Pigeon2 and
-  NavX. Owns the single `SwerveDrivePoseEstimator`.
+  and IO implementations for TalonFX, TalonFXS, sim, and replay. Gyro IO for Pigeon 3, with Pigeon 2
+  as a spare.
+  Owns the single `SwerveDrivePoseEstimator`.
   Logs torque current on both drive and steer motors alongside stator and supply current, so
   module load is readable straight from a match log.
 - `subsystems/vision` — multi-camera PhotonVision AprilTag pose estimation with the
@@ -176,7 +177,7 @@ unnoticed for a whole season:
 |---|---|---|
 | Active command logging | `Commands/Active`, `Commands/All/<name>`, `<Subsystem>/CurrentCommand` | No way to tell "never scheduled" from "scheduled and interrupted", or which command owned a mechanism when it misbehaved |
 | Loop-time watchdog | `LoopTiming/*` + Alert | Ran ~30 Hz against a 20 ms budget all season, found post-season |
-| CAN bus health | `CANBus/Canivore/*` + Alerts | Signal frequency decisions had no visible consequence |
+| CAN bus health | `CANBus/CAN_S2/*` + Alerts | Signal frequency decisions had no visible consequence |
 | Match metadata | `Match/*` | Logs identified only by timestamp filename |
 | Consolidated health | `RobotHealth/OK`, `RobotHealth/ActiveFaults` | A camera died after q13 and nobody noticed |
 | Brownout counting | `BatteryLogger/BrownoutCount`, `MinVoltage` | 491 brownouts across 23 matches, never surfaced in-event |
@@ -209,7 +210,7 @@ All in `frc/lib/util/`.
 | `lib/GeomUtil` | Pose/Transform/Twist conversions |
 | `lib/PointInPolygon` | Ray-casting zone containment |
 | `lib/EdgeDetector` | Rising/falling edges, and counting edges in a window |
-| `lib/LoggedTunableNumber` | Logged dashboard setpoint, read only by test-mode tuning commands |
+| `lib/LoggedTunableNumber` | Logged dashboard setpoint, read only by Utility-mode tuning commands |
 | `lib/LoggedTunableBoolean` | Same, for booleans |
 
 | `lib/MotorSpecs` | Motor free speeds from WPILib's `DCMotor`; computes top speed and the sim gearbox |
@@ -233,7 +234,7 @@ for position mechanisms, a visualizer): `exampleRoller` (velocity), `exampleArm`
 [new-season checklist](template/NEW_SEASON_CHECKLIST.md). Not part of the Gradle build.
 
 **Tooling** — `tools/` holds ClaudeScope (`.wpilog` / NT querying with `/scope` and
-`/simulate` skills), log-sync (roboRIO → Google Drive between matches), and
+`/simulate` skills), log-sync (robot controller → Google Drive between matches), and
 wpilib-agent-tools (Python CLI for sim, NT4 recording, log analysis). See
 [tools/README.md](tools/README.md).
 

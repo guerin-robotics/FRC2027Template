@@ -33,9 +33,9 @@
               "controller": {
                 "sources": [
                   {
-                    "type": "states",
+                    "type": "moduleVelocities",
                     "logKey": "/RealOutputs/SwerveStates/Measured",
-                    "logType": "SwerveModuleState[]",
+                    "logType": "SwerveModuleVelocity[]",
                     "visible": true,
                     "options": {
                       "color": "#ff0000",
@@ -43,9 +43,9 @@
                     }
                   },
                   {
-                    "type": "states",
+                    "type": "moduleVelocities",
                     "logKey": "/RealOutputs/SwerveStates/SetpointsOptimized",
-                    "logType": "SwerveModuleState[]",
+                    "logType": "SwerveModuleVelocity[]",
                     "visible": true,
                     "options": {
                       "color": "#00ffff",
@@ -53,18 +53,18 @@
                     }
                   },
                   {
-                    "type": "chassisSpeeds",
+                    "type": "robotVelocities",
                     "logKey": "/RealOutputs/SwerveChassisSpeeds/Measured",
-                    "logType": "ChassisSpeeds",
+                    "logType": "ChassisVelocities",
                     "visible": true,
                     "options": {
                       "color": "#ff0000"
                     }
                   },
                   {
-                    "type": "chassisSpeeds",
+                    "type": "robotVelocities",
                     "logKey": "/RealOutputs/SwerveChassisSpeeds/Setpoints",
-                    "logType": "ChassisSpeeds",
+                    "logType": "ChassisVelocities",
                     "visible": true,
                     "options": {
                       "color": "#00ffff"
@@ -323,7 +323,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveStates/Measured/0/speed",
+                    "logKey": "/RealOutputs/SwerveStates/Measured/0/velocity",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -333,7 +333,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveStates/SetpointsOptimized/0/speed",
+                    "logKey": "/RealOutputs/SwerveStates/SetpointsOptimized/0/velocity",
                     "logType": "Number",
                     "visible": true,
                     "options": {

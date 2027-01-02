@@ -3,7 +3,7 @@
 What is under test, what each check catches, and what to add when you build a mechanism.
 
 The suite is deliberately minimal, modelled on 6328's public robot code (one
-`RobotContainerTest`, plus constant checks wired into deploy and PRs): **6 active test classes**, all
+`RobotContainerTest`, plus constant checks wired into deploy and PRs): **8 active test classes**, all
 fast, none touching hardware. It covers the failures that are *silent* — a robot that will not
 construct, two devices on one CAN ID, an event marker nothing is bound to — and leaves
 behaviour to simulation, logs and practice time. Adding a test is cheap; maintaining one that
@@ -115,11 +115,11 @@ is no automated check for any of them. When reviewing, look for:
 - Hardware (`TalonFX`, `CANcoder`, `SparkMax`) anywhere outside an `*IO*` class
 - A subsystem `periodic()` missing `Logger.processInputs()`
 - A subsystem holding a reference to another subsystem
-- `DriverStation.getAlliance()` called outside `AllianceFlipUtil`
+- `MatchState.getAlliance()` called outside `AllianceFlipUtil`
 - A controller object outside `Triggers.java`
 - `extends Command` in `frc.robot.commands`
 - `frc.lib` depending on anything in `frc.robot` except `Constants`
-- A command factory without `.withName()`, or a `waitUntil()` without `.withTimeout()`
+- A command name that is not useful in a log, or a `waitUntil()` without a timeout
 - A setpoint inlined at a binding instead of coming from `Constants.Setpoints`
 - A *new* filter in the vision rejection ladder in `Vision.periodic()` — `VisionFilterTest` pins
   every existing branch, but a branch added without a case there is covered by review alone
@@ -148,7 +148,7 @@ thing standing between the codebase and these regressions. Read it before mergin
 ### If you bring a sim test back — harness rules
 
 The scaffold `*IOSim`s model everything in Java with WPILib physics classes, so they advance on the
-FPGA sim clock and `SimHooks.stepTiming()` drives them. **An IO that drives Phoenix's device
+monotonic sim clock and `SimHooks.stepTiming()` drives them. **An IO that drives Phoenix's device
 simulation (`TalonFXSimState`) does not**: the simulated Talon advances on wall-clock time, so a
 tight loop leaves its control loop never ticking and the mechanism sits at exactly zero. Sleep the
 loop period each iteration in that case.
@@ -160,26 +160,26 @@ laptop fails on a busy CI runner. Copy the `settles()` helper from the recovered
 requires the condition to hold for ten consecutive loops, which also stops a mechanism overshooting
 its goal from counting as having arrived.
 
-**If the test schedules commands, point the time source at the FPGA clock first:**
+**If the test schedules commands, point the time source at the monotonic clock first:**
 
 ```java
-RobotController.setTimeSource(RobotController::getFPGATime);
+RobotController.setTimeSource(RobotController::getMonotonicTime);
 ```
 
-WPILib's `Timer` reads `RobotController.getTime()`, which `IterativeRobotBase` advances once per
-loop. There is no robot base in a unit test, so without this every `WaitCommand` and every
-`withTimeout` waits forever.
+WPILib's `Timer` reads `RobotController.getTime()`, which AdvantageKit advances once per
+loop. There is no robot base in a unit test, so without this every wait and every
+`withTimeout` can wait forever.
 
 ### The cleanup rule for sim tests
 
-`CommandScheduler` is a JVM-wide singleton and Gradle runs every test class in one JVM. A
+`Scheduler.getDefault()` is a JVM-wide singleton and Gradle runs every test class in one JVM. A
 command left scheduled, or a subsystem left registered, keeps running during every later
 test. Every sim test needs teardown that cancels and unregisters — `RobotContainerSmokeTest`'s
 `unregisterSubsystems()` is the pattern.
 
 ### Global state and the scheduler
 
-`CommandScheduler` is a JVM-wide singleton that will bite a new test if you let it — see above.
+`Scheduler.getDefault()` is a JVM-wide singleton that will bite a new test if you let it — see above.
 `BLineAutos.boundEvents()` is static too: it records every `BLineAutos.bind` call so the smoke
 test can check keys, and it is never cleared. A test that builds a second `RobotContainer` sees
 the first one's bindings as well; that only ever makes the key check more lenient, never

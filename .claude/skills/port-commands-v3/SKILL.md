@@ -1,18 +1,16 @@
 ---
 name: port-commands-v3
-description: Port this repo's Commands V2 code to WPILib 2027 Commands V3, following docs/commands-v3.md. Use only when the team has decided to do the port, after the 2027 platform bump works on V2 (the order in docs/2027-migration.md). Works one subsystem or one commands class at a time and treats the processInputs wiring as the gate.
+description: Port Commands V2 code to WPILib 2027 Commands V3, following docs/commands-v3.md. This repo is already on V3, so use it only for code copied in from a V2 repo, or as the record of what changed. Works one subsystem or one commands class at a time and treats the processInputs wiring as the gate.
 ---
 
 # Port Commands to V3
 
-**Do not start this unprompted.** The code is V2 on purpose. `docs/2027-migration.md` orders the work:
-port the **platform** on V2 first, V3 second. If the platform bump has not built and run on V2, stop
-and say so.
+**This repo's port is done.** Use this for V2 code copied in from another repo, such as a 2026
+mechanism. Port it before it lands; do not mix V2 idioms into V3 code.
 
-`docs/commands-v3.md` is the specification — it was written before the port so nobody decides under
-a deadline. Read it fully. It was checked against allwpilib `v2027.0.0-alpha-7` and `main` of
-2026-09-27; **re-diff the signatures against the current release before relying on any of them**.
-Report any difference rather than coding around it. Do not mix V3 idioms into V2 code.
+`docs/commands-v3.md` is the specification. Read it fully. Its API was compared with the WPILib
+2027.1-1.0-beta sources; **re-diff the signatures when WPILib moves past that release**.
+Report any difference rather than coding around it.
 
 ## Rules for this skill
 
@@ -22,23 +20,15 @@ Report any difference rather than coding around it. Do not mix V3 idioms into V2
 - Drive, vision and BLine-related commands are High risk. State the behavior and the failure mode
   for each before changing it.
 - A port must preserve behavior. No opportunistic refactors.
-- Rewrite `.claude/rules/03-commands.md` from `docs/commands-v3.md` **in the same commit** as the
-  port it describes.
 
 ## Step 0 — Gate: does `Logger.processInputs()` still run?
 
 V3 has **no `Subsystem.periodic()`**. Nothing calls a mechanism's `periodic()`, so a naive port
 silently stops `Logger.processInputs()`: no inputs, no replay, no error. This is a Hard Stop.
 
-Before porting any mechanism, pick one wiring and apply it to **every** subsystem, `Vision`
-included (it requires nothing and is not a mechanism):
-
-- call each `periodic()` from `Robot.robotPeriodic()` before `Scheduler.getDefault().run()`, in a
-  fixed order; **or**
-- `Scheduler.getDefault().addPeriodic(sub::periodic)` at construction.
-
-Then add the test: construct the container, run one loop, assert every subsystem's inputs were
-processed. Do not port further until it passes.
+Add the subsystem's `periodic()` to `RobotContainer.periodic()`, which runs before
+`Scheduler.getDefault().run()`. `RobotContainerSmokeTest` fails when one is missing. Do not port
+further until it passes.
 
 ## Step 1 — Port each factory
 
@@ -46,13 +36,13 @@ Use the factory table in `docs/commands-v3.md`. The key mappings:
 
 | V2 | V3 |
 |---|---|
-| `Commands.startEnd(start, end, sub)` | `mech.run(co -> { start.run(); co.park(); }).whenCanceled(end).named(...)` |
+| `Commands.startEnd(start, end, sub)` | `mech.run(co -> { start.run(); co.park(); }).whenExited(end).named(...)` |
 | `Commands.run(action, sub)` | `mech.runRepeatedly(action).named(...)` |
 | `Commands.runOnce(action, sub)` | `mech.run(co -> action.run()).named(...)` |
 | `.withName(x)` | `.named(x)` — required by the compiler |
 | `.withTimeout(double)` | `.withTimeout(Seconds.of(...))` |
 | `Commands.waitUntil(c).withTimeout(t)` | `coroutine.waitUntil(c, Seconds.of(t))` — returns `timedOut()` |
-| `finallyDo(end)` | alpha-7: `whenCanceled(end)` **plus** `end` at the end of the body; `whenExited` only if the release ships it |
+| `finallyDo(end)` | `.whenExited(end)`, which runs on completion, cancel or interruption |
 
 Rules that survive and get sharper:
 
@@ -79,15 +69,14 @@ Rules that survive and get sharper:
 
 ## Step 3 — `frc/lib`
 
-Per the verdict table in `docs/commands-v3.md`: `ContinuousConditionalCommand` probably deleted,
-`LoggedTrigger` ported (`debounce` to `Time`), `CommandLogger` rewritten on
-`Scheduler.addEventListener`.
+Already on V3: `LoggedTrigger` takes a `Time` in `debounce`, and `CommandLogger` uses
+`Scheduler.addEventListener`. `ContinuousConditionalCommand` was deleted; see the class table in
+`docs/commands-v3.md` for what replaces it.
 
-## Step 4 — BLine events: do not port blindly
+## Step 4 — BLine events
 
-BLine-Lib's current release targets the V2 scheduler. Keep the V2 rule — a bound event command must
-not require the drive — until BLine-Lib ships V3 support, then re-derive it from what its path
-command owns. If it has not shipped, leave autos on V2 and say so.
+BLine-Lib's `bline.commands.FollowPath` runs on the V3 scheduler. A bound event command must not
+require the drive, which the path command owns.
 
 ## Step 5 — Verify
 
@@ -98,16 +87,15 @@ command owns. If it has not shipped, leave autos on V2 and say so.
 ./gradlew run
 ```
 
-Then: `RobotContainerSmokeTest` rewritten for the V3 `Scheduler` (default commands, names, the
-processInputs assertion); sim run of each ported command for activation, release, and timeout;
+Then: `RobotContainerSmokeTest` passes (default commands, names, the processInputs assertion); sim run of each ported command for activation, release, and timeout;
 a replay of an old log to confirm inputs still process. Report anything that behaves differently
-from V2 — and do not call it done while the processInputs test is missing.
+from V2.
 
 ## Tuning and demo behavior under OpModes
 
-2027 OpModes replace the V2 stand-ins. Each `tune*` command becomes a `@Utility` OpMode, and
-`Triggers.tuningEnabled` goes away — **keep the held dead-man button inside the OpMode**, and keep
-the rule that match code never reads a dashboard tunable. See `docs/tunables.md`.
+Characterization routines are Utility OpModes. `tune*` commands still run behind
+`Triggers.tuningEnabled` (Utility mode plus the held button). If one becomes its own OpMode, **keep
+the held dead-man button inside it**, and keep the rule that match code never reads a dashboard tunable. See `docs/tunables.md`.
 
 ## Related
 

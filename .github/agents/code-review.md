@@ -39,10 +39,10 @@ Everything else is yours, including every architecture rule in `.claude/rules/`.
 automated checks those. Spend the attention here:
 
 - Whether a value is **correct** — a gain, a tolerance, a timeout, a field coordinate.
-- Whether a `waitUntil()` has a `withTimeout()`, and whether that timeout is long enough to be
+- Whether a `waitUntil()` has a timeout, and whether that timeout is long enough to be
   reached and short enough to matter.
-- Whether every command factory calls `.withName()`.
-- Whether a call sits inside a **hot path** — `DriverStation.getAlliance()` in a `Commands.run` lambda allocates 50 times a second.
+- Whether the name each command factory passes to `.named(...)` is useful in a log.
+- Whether a call sits inside a **hot path** — `MatchState.getAlliance()` in a `runRepeatedly` lambda allocates 50 times a second.
 - Whether the code does what the author **meant**.
 
 ## Scope
@@ -133,7 +133,7 @@ Two or three sentences on overall health, leading with the most serious finding.
 ### Hard Stop Violations
 Anything from `00-safety.md` the change touches: CAN IDs, bus assignment, inversion flags,
 encoder offsets, gains, MotionMagic limits, current limits, a removed timeout or interlock,
-a tuning or demo command reachable outside Test mode, a removed `Logger.processInputs()`, a changed `@AutoLog` schema.
+a tuning or demo command reachable outside Utility mode, a removed `Logger.processInputs()`, a changed `@AutoLog` schema.
 
 Report these **first**, even when they are the only finding and even when they look
 intentional — they need human confirmation regardless. Name the specific failure from the

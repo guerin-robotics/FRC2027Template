@@ -49,7 +49,8 @@ public final class BLineAutos {
   private static final double CROSS_TRACK_KP = 0.2;
 
   // TODO(2027 field): Recheck both BLine-Lib and BLine Web's frames at kickoff. Keep this
-  // conversion only while their frame differs from the robot's Center/Red frame.
+  // conversion only while their frame differs from the robot's Center/Red frame. BLine-Lib beta.4
+  // is expected to use Center/Red itself; see "BLine-Lib beta.4" in docs/2027-migration.md.
   /** Converts a pose in either direction between BLine's blue origin and Center/Red. */
   static Pose2d convertFieldFrame(Pose2d pose) {
     return new Pose2d(
@@ -135,7 +136,7 @@ public final class BLineAutos {
 
   /**
    * A path command that follows {@code path} without touching odometry. Use for every path after
-   * the first in a routine. Mirrors per the Left/Right chooser; flips per the alliance.
+   * the first in a routine. Mirrors per the Left/Right OpMode; flips per the alliance.
    */
   public static FollowPath follow(FollowPath.Builder builder, Path path) {
     return builder.build(path).withShouldMirror(mirrorSupplier);
@@ -167,8 +168,8 @@ public final class BLineAutos {
   }
 
   /**
-   * Every BLine routine for the auto chooser, by name. Each value builds its routine only when
-   * called — at auto start, for the selected one — so unselected paths are never loaded.
+   * Every BLine routine, by OpMode name. Each value builds its routine only when called — at auto
+   * start, for the selected one — so unselected paths are never loaded.
    *
    * <p>Empty until the team draws paths. Add an entry per routine with {@link #add}, listing its
    * path files in order so {@link AutoPreview} can draw it:
@@ -197,7 +198,7 @@ public final class BLineAutos {
     pathsByRoutine.put(routine, List.of(pathFiles));
   }
 
-  /** The path files of a chooser selection, in order; empty for any non-BLine routine. */
+  /** The path files of a selected routine, in order; empty for any non-BLine routine. */
   public static List<String> pathsOf(Supplier<Command> routine) {
     return pathsByRoutine.getOrDefault(routine, List.of());
   }

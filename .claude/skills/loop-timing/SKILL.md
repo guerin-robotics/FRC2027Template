@@ -52,7 +52,7 @@ Grep and read, in this order. Each is a known cost, from `.claude/rules/`:
    `BaseStatusSignal.refreshAll(...)`.
 4. **`Drive` and `Vision`** — the two that dominated in 2026. Per-camera loops that allocate
    `Pose3d` arrays every frame are the first thing to check in `Vision.periodic()`.
-5. **`DriverStation.getAlliance()` in a hot path** — must use `AllianceFlipUtil.shouldFlip()`.
+5. **`MatchState.getAlliance()` in a hot path** — must use `AllianceFlipUtil.shouldFlip()`.
 6. **Logging volume** — large arrays or structs logged every loop.
 
 For each finding report: file and line, why it costs, how often it runs, and the proposed change.

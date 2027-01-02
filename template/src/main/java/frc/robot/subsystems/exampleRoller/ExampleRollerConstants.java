@@ -347,7 +347,7 @@ public class ExampleRollerConstants {
    * <p>Nested rather than flattened so {@code Sim.KP} beside {@code KP} in a diff makes it obvious
    * which one is being edited.
    *
-   * <p><b>A separate set on purpose.</b> The sim closes its loop on the roboRIO with these, while
+   * <p><b>A separate set on purpose.</b> The sim closes its loop in robot code with these, while
    * the robot runs Motion Magic on the Talon with the real gains above. Tuning these tunes the
    * simulation, not the robot.
    */

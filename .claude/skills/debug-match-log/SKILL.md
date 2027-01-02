@@ -133,7 +133,7 @@ LoopTiming/AverageMs               — rolling average vs the 20 ms budget
 LoopTiming/PeakMs                  — worst single loop
 LoopTiming/OverrunCount            — how many loops went over
 LoopTiming/OverrunFraction         — what share of the match was over budget
-CANBus/Canivore/Utilization        — a saturated bus stalls signal reads
+CANBus/CAN_S2/Utilization          — a saturated bus stalls signal reads
 ```
 
 Drive and Vision dominated in 2026. If loop time is high, check bus utilization
@@ -163,7 +163,7 @@ the mechanism's own signals on the same timeline. `<Subsystem>/CurrentCommand`
 what was driving *this* subsystem, including whether it had fallen back to its
 default command. It shows the top-level command only — a composition logs as the
 group's name, not the step inside it that was running. Commands appear under the
-name given to `.withName()`, so an unnamed command shows up as its class name.
+name given to `.named(...)`, which V3 requires.
 
 ## Step 3 — Report
 

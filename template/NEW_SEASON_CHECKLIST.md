@@ -20,7 +20,7 @@ they're listed so you know they're handled, not so you redo them.
       actually works** — do this at season start, not the night before an event
 - [x] Port to WPILib 2027 and Commands V3. See the [migration notes](../docs/2027-migration.md)
       for pinned vendor dependencies and the [command guide](../docs/commands-v3.md) for V3 patterns.
-- [ ] Run the desktop build after the four Beta 1 vendor updates and complete Systemcore bring-up
+- [ ] Run the desktop build after the Beta 1 BLine-Lib and Grapple updates and complete Systemcore bring-up
 - [ ] Update `FieldConstants.aprilTagLayout` to the 2027 field as soon as WPILib ships it
 
 ## Kickoff Week — Game Modeling
@@ -29,6 +29,8 @@ they're listed so you know they're handled, not so you redo them.
       Confirm the new layout uses Center/Red, as the Beta 1 layout does. Recheck
       BLine-Lib and BLine Web's frames and dimensions, then verify the pose bridge and preview
       for both alliances before the first deploy.
+- [ ] Before updating to BLine-Lib beta.4 or later, follow the
+      [beta.4 steps](../docs/2027-migration.md#bline-lib-beta4): its field origin changes
 - [ ] When BLine releases more 2027 support (e.g. a Center/Red field), decide whether to keep
       authoring blue-left or move to red-left; see `docs/autos.md` ("TODO (when BLine releases
       more 2027 support)")
@@ -36,16 +38,13 @@ they're listed so you know they're handled, not so you redo them.
 - [ ] Add 2027 field geometry to `frc/lib/util/FieldConstants.java` (scoring elements, zones, lines)
 - [ ] Add scoring targets and any zone classification to `RobotState`
 - [ ] Fill in `Constants.CanIds` as devices are assigned — one constants file, no `HardwareConstants`
-- [ ] **Delete `CanIds.EXAMPLE_MOTOR` / `EXAMPLE_FOLLOWER` / `EXAMPLE_ENCODER`** once the first
-      real mechanism exists. They are scaffold placeholders and will otherwise ship to a
-      competition robot as fictional hardware IDs
 - [ ] Replace `Waits.MECHANISM_READY_SECONDS` / `TOTAL_TIMEOUT_SECONDS` with measured values and
       rename them for what they gate
 - [ ] Sketch the mechanism list and assign each a subsystem name before writing any code
 
 ## Robot Build — Hardware Setup
 
-- [ ] Assign CAN IDs for all new mechanism motors; comment the bus (`// CANivore` or the assigned Systemcore CAN port)
+- [ ] Assign CAN IDs for all new mechanism motors; comment the bus (the assigned Systemcore CAN port; `CAN_S2` is the drivetrain)
 - [ ] Zero all CANcoder magnet offsets for pivoting mechanisms
 - [ ] Physically measure every camera position → update `VisionConstants.robotToCameraN`
       (they are identity placeholders right now — vision is meaningless until this is done)
@@ -65,8 +64,29 @@ and are wrong. If you only remember one thing: **measure top speed and slip curr
 
 ### Stage 1 — Configure (nothing moves yet)
 
-- [ ] **1.** Run CTRE Tuner X Swerve Project Generator → **replace**
-      `generated/TunerConstants.java` wholesale
+- [ ] **1.** Run CTRE Tuner X Swerve Project Generator and **merge** the result into
+      `generated/TunerConstants.java`
+      - Take from the export: CAN IDs, encoder offsets, inversions, gear ratios, wheel radius, module
+        positions and motor types
+      - Keep ours: the TODO notes, `TorqueCurrentFOC` output types, gains, slip current and current
+        limits. The export defaults to **voltage** output and voltage gains. Never mix its gains with
+        our output types: ours are in amps
+      - Check `kCANBus` is `new CANBus(CANPort.CAN_S2)`, and keep `kCANSpeedStatus` above it. The
+        export does not have that line, and without it the bus runs CAN 2.0
+      - Install CTRE's experimental `ctre-canfd` package on the Systemcore, from
+        [CTRE's downloads](https://github.com/REVrobotics/SystemCoreTesting/blob/main/CTR-Phoenix.md#downloads).
+        Match it to the Systemcore OS version and reinstall it after re-imaging. Then check
+        `CANBus/CAN_S2/IsCANFD` is true and no CAN FD fault shows. Keep a CANivore in the pit as CTRE's
+        recommended fallback
+      - Check the motor types are `TalonFX_Integrated_KrakenX60` (drive) and
+        `TalonFX_Integrated_KrakenX44` (steer). CTRE's Beta 1 example uses plain `TalonFX_Integrated`,
+        which does not exist in Phoenix 6 `27.0.0-beta-1`
+      - If you replace the whole file instead, change its package to `frc.robot.generated`, and remove
+        the `CommandSwerveDrivetrain` import and `createDrivetrain()`
+      - Set `kSteerInertia` and `kDriveInertia`. They affect simulation only. AdvantageKit's 2027
+        template uses 0.004 and 0.025; this file still has 0.01 for both
+      - Retune steer: the gains were tuned on X60 motors, and an X44 makes about 23% less torque per
+        amp. Check `CANBus/CAN_S2/Utilization` stays under 0.8 with everything running
 - [ ] **2.** Verify every swerve CAN ID against the physical robot
 - [ ] **3.** Run the Tuner X encoder-offset wizard; physically zero each module
       → `k*EncoderOffset`
@@ -75,12 +95,12 @@ and are wrong. If you only remember one thing: **measure top speed and slip curr
 
 ### Stage 2 — Sensors (before anything is measured from motion)
 
-- [ ] **5. Perform Pigeon 2 mount calibration** in Tuner X on a flat, level surface
+- [ ] **5. Perform Pigeon 3 mount calibration** in Tuner X on a flat, level surface
 - [ ] **6.** Set the result in `TunerConstants.pigeonConfigs`:
-      `new Pigeon2Configuration().withMountPose(new MountPoseConfigs()
+      `new Pigeon3Configuration().withMountPose(new MountPoseConfigs()
       .withMountPoseYaw(..).withMountPosePitch(..).withMountPoseRoll(..))`
-      *(it is `null` today, which leaves the calibration living only on that physical device —
-      set it in code so it survives a Pigeon swap)*
+      *(required: it is `null` today, and `null` resets the calibration Tuner X saved on the
+      device every time the robot code starts)*
 - [ ] **7.** Verify: level robot reads ≈0 pitch/roll; pushing it straight by hand holds
       heading; spinning it 360° by hand returns to the start
 
@@ -231,7 +251,7 @@ before the robot is enabled for the first time. Short version:
 - [ ] `TunerConstants` has been regenerated with Tuner X **for this robot**
 - [ ] Phoenix Tuner device count matches what the code expects
 - [ ] `Constants.currentMode` resolves to `REAL`; `simMode` not left on `REPLAY`
-- [ ] Only test-mode tuning commands read dashboard values; match commands use compiled setpoints
+- [ ] Only Utility-mode tuning commands read dashboard values; match commands use compiled setpoints
 - [ ] Any gain found during a tuning session has been written back into the constants and
       committed; dashboard values do not survive a reboot
 - [ ] USB drive present for logging

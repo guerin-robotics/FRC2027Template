@@ -99,12 +99,17 @@ should rotate for blue.
 `.claude/rules/03-commands.md`:
 
 ```java
-Commands.sequence(
-    Commands.waitUntil(mechanism::isReady).withTimeout(Waits.mechanismReadySeconds),
-    Commands.waitUntil(
-            () -> drive.getPose().getTranslation().getDistance(target.getTranslation()) < 0.05)
-        .withTimeout(Waits.totalTimeoutSeconds - Waits.mechanismReadySeconds),
-    doTheThing())
+Command.sequence(
+        Command.waitUntil(mechanism::isReady)
+            .named("Wait_Ready")
+            .withTimeout(Seconds.of(Waits.MECHANISM_READY_SECONDS)),
+        Command.waitUntil(
+                () -> drive.getPose().getTranslation().getDistance(target.getTranslation()) < 0.05)
+            .named("Wait_Aligned")
+            .withTimeout(
+                Seconds.of(Waits.TOTAL_TIMEOUT_SECONDS - Waits.MECHANISM_READY_SECONDS)),
+        doTheThing())
+    .named("Score_WhenAligned")
 ```
 
 `AutoAim/DriveToPose/DistanceErrorMeters` and `AutoAim/DriveToPose/AngleErrorRad` are logged every
@@ -164,7 +169,7 @@ regression guard, recover the pattern from commit `7b81e48`:
   `+omega` move odometry the way WPILib's convention says. Worth re-running after any change to
   `TunerConstants`, module inversion, or `Drive`'s kinematics.
 
-Any test that schedules commands needs `CommandScheduler.getInstance().cancelAll()` in its
+Any test that schedules commands needs `Scheduler.getDefault().cancelAll()` in its
 teardown: the scheduler is a JVM-wide singleton, and a command left scheduled keeps running —
 and keeps writing the shared static `angleController` — during every later test.
 

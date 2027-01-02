@@ -15,27 +15,28 @@ in 2026 this table was the fastest way to answer "what is on CAN ID 14?" mid-deb
 
 ---
 
-## CAN Bus: CANivore (`"Canivore"`)
+## CAN Bus: Systemcore `CAN_S2` (drivetrain)
 
-Swerve devices belong here. The bus is low-latency and deterministic, which odometry
-needs. Anything else should have a documented reason for being on it.
+Swerve devices only. The port runs CTRE's experimental CAN FD mode, which needs the `ctre-canfd`
+package on the Systemcore, and odometry needs steady timing. Anything else should have a documented reason for being on it.
 
-*Values below are 2026 — replace after running Tuner X.*
+*IDs, offsets and inversions below are 2026 — replace after running Tuner X. The Pigeon 3 and X44 steer
+motors are 2027.*
 
 | CAN ID | Device | Type | Subsystem | Notes |
 |---|---|---|---|---|
-| 0 | Pigeon 2 | IMU | Drive | Yaw consumed by `PhoenixOdometryThread` |
+| 0 | Pigeon 3 | IMU | Drive | Yaw consumed by `PhoenixOdometryThread` |
 | 1 | Back Left Drive | TalonFX (Kraken X60) | Drive | Inverted: no |
-| 2 | Back Left Steer | TalonFX (Kraken X60) | Drive | Inverted: no |
+| 2 | Back Left Steer | TalonFX (Kraken X44) | Drive | Inverted: no |
 | 3 | Back Left Encoder | CANcoder | Drive | Offset: −0.373046875 rot |
 | 4 | Front Left Drive | TalonFX (Kraken X60) | Drive | Inverted: no |
-| 5 | Front Left Steer | TalonFX (Kraken X60) | Drive | Inverted: no |
+| 5 | Front Left Steer | TalonFX (Kraken X44) | Drive | Inverted: no |
 | 6 | Front Left Encoder | CANcoder | Drive | Offset: +0.139404296875 rot |
 | 7 | Front Right Drive | TalonFX (Kraken X60) | Drive | Inverted: yes |
-| 8 | Front Right Steer | TalonFX (Kraken X60) | Drive | Inverted: no |
+| 8 | Front Right Steer | TalonFX (Kraken X44) | Drive | Inverted: no |
 | 9 | Front Right Encoder | CANcoder | Drive | Offset: −0.123779296875 rot |
 | 10 | Back Right Drive | TalonFX (Kraken X60) | Drive | Inverted: yes |
-| 11 | Back Right Steer | TalonFX (Kraken X60) | Drive | Inverted: no |
+| 11 | Back Right Steer | TalonFX (Kraken X44) | Drive | Inverted: no |
 | 12 | Back Right Encoder | CANcoder | Drive | Offset: −0.212646484375 rot |
 
 **Encoder offsets are calibration data.** They were produced by physically zeroing each
@@ -56,7 +57,7 @@ The scaffolds use bus A. Record each device and its physical port once wiring is
 | | | | | |
 
 Add a row per device as it is wired. Match each entry to a constant in
-`Constants.CanIds` with a `// CANivore` or `// RIO CAN` comment on the line.
+`Constants.CanIds` with a `// SYSTEMCORE BUS A` or `// SYSTEMCORE BUS B` comment on the line.
 
 ---
 
@@ -73,6 +74,9 @@ center at floor level to the camera lens.
 | `camera3` | TODO | TODO | TODO |
 
 Coprocessor: TODO (2026 used an Orange Pi running PhotonVision)
+
+A USB camera plugged into the Systemcore uses `VisionIOLimelight` instead. Its name is fixed by the
+port, `limelightsc0` to `limelightsc3`, so record which port each camera is in.
 
 See `docs/VISION_DEBUG_CHECKLIST.md` §5 for the measurement procedure and the sign
 conventions — a camera tilted *upward* takes a *negative* pitch.
@@ -166,8 +170,7 @@ the file is right and this table is stale.
 |---|---|
 | Log storage | USB drive at `/U/` — must be present for match logs |
 | PDH | Powers all subsystems; voltage logged via `BatteryLogger` |
-| Systemcore | Main controller with native mechanism CAN ports |
-| CANivore | Separate USB-CAN adapter; `"Canivore"` bus |
+| Systemcore | Main controller; native CAN ports for the drivetrain and mechanisms. No CANivore |
 
 2026 logged 491 brownouts across 23 matches, with the battery sagging to ~6.3 V under a
 390 A p95 draw. Track this from the first practice match, not from the first event.
@@ -176,5 +179,5 @@ the file is right and this table is stale.
 
 ## Vendor Library Versions
 
-The alpha toolchain and pinned versions are listed in [2027-migration.md](2027-migration.md).
+The Beta 1 toolchain and pinned versions are listed in [2027-migration.md](2027-migration.md).
 The build uses the version in `build.gradle` and each library descriptor in `vendordeps/`.

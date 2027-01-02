@@ -13,10 +13,10 @@ import org.wpilib.system.Timer;
  * after each section. Each call logs the milliseconds since the previous {@code reset()} or {@code
  * record()} under {@code LoggedTracer/<name>}, so the sections sum to the loop time.
  *
- * <p>A subsystem's {@code periodic()} runs inside {@code CommandScheduler.run()}, so a {@code
- * record("Drive")} at the end of {@code Drive.periodic()} measures from the previous record — the
- * scheduler start, or the subsystem that ran before it — not Drive alone. Read the channels as
- * "time until this point", and compare adjacent ones.
+ * <p>A subsystem's {@code periodic()} runs from {@code RobotContainer.periodic()}, before the
+ * scheduler, so a {@code record("Drive")} at the end of {@code Drive.periodic()} measures from the
+ * previous record — whatever ran before it — not Drive alone. Read the channels as "time until this
+ * point", and compare adjacent ones.
  *
  * <p>Not thread-safe: use from the main robot thread only. Costs one {@code recordOutput} per call,
  * so keep sections coarse.

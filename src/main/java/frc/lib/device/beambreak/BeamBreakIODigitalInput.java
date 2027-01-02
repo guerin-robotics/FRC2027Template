@@ -2,7 +2,7 @@ package frc.lib.device.beambreak;
 
 import org.wpilib.hardware.discrete.DigitalInput;
 
-/** A beam break on a roboRIO DIO port. */
+/** A beam break on a Systemcore DIO port. */
 public class BeamBreakIODigitalInput implements BeamBreakIO {
 
   private final DigitalInput input;

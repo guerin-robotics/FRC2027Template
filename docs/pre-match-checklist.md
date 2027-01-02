@@ -44,14 +44,13 @@ two in sync — edit both or neither.
       `____ devices`. A missing device is the single fastest thing this check catches.
       **LaserCANs do not appear in Phoenix Tuner** — check them in GrappleHook, or confirm each
       `frc/lib/device` sensor reads `connected` on the dashboard
-- [ ] No CAN error indicators; CANivore bus utilization normal
+- [ ] No CAN error indicators; `CAN_S2` utilization normal, no "not running CAN FD" fault
 - [ ] Correct code deployed — check `GitSHA` / `GitDirty` metadata in the log or dashboard
 - [ ] `GitDirty` reads "All changes committed". Uncommitted code at an event means the log
       cannot be matched to source later
-- [ ] Driver Station is not in Test mode, and no tuning OpMode is selected (there are no demo or tuning flags)
-- [ ] Correct auto selected on the dashboard (a BLine routine, or a characterization
-      routine —
-      the name says which)
+- [ ] Driver Station is not in Utility mode, and no tuning OpMode is selected (there are no demo or tuning flags)
+- [ ] Correct Autonomous OpMode selected on the Driver Station, with the right side: each routine is
+      listed as `(Left)` and `(Right)`
 - [ ] For a BLine routine, the Auto Preview widget shows the path on the correct side of the field
       for the alliance and Left/Right you selected. If `Auto/StartCheck/HasAuthoredStart` is true,
       place the robot so `PositionOK` and `RotationOK` are both true. For a live-pose start, place

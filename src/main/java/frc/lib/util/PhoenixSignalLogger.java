@@ -16,8 +16,8 @@ import org.wpilib.util.Alert;
  *   <li><b>AdvantageKit</b> logs what the robot code saw — the {@code @AutoLog} inputs, at loop
  *       rate, in the code's own terms. It is what makes replay work.
  *   <li><b>Hoot</b> logs what the CTRE devices did — every signal on every Phoenix device at the
- *       device's own rate, including internal control-loop state the code never reads. Recording
- *       happens on the CANivore, so requesting it costs no additional CAN bandwidth.
+ *       device's own rate, including internal control-loop state the code never reads. It records
+ *       the status frames already on the bus, so it costs no additional CAN bandwidth.
  * </ul>
  *
  * <p>When a Kraken misbehaves and the AdvantageKit log shows the command was correct, the hoot file
@@ -30,7 +30,7 @@ import org.wpilib.util.Alert;
  *
  * <p><b>Disk.</b> Files go to the USB drive alongside the AdvantageKit logs. If the path cannot be
  * set — usually a missing USB stick — logging is left off rather than allowed to fall back to
- * internal roboRIO storage, which is small and whose exhaustion is a much worse failure than
+ * internal Systemcore storage, which is small and whose exhaustion is a much worse failure than
  * missing diagnostics. An {@link Alert} is raised in that case.
  */
 public class PhoenixSignalLogger {

@@ -100,8 +100,8 @@ There are no sentinel values like −1. `connected` and `valid` are separate:
   in `config.ProximityParams`.
 - **LaserCAN:** ranging mode, region of interest and timing budget are set once at construction,
   with retry. Use `SHORT` mode under ~1.3 m; it is far less sensitive to ambient light.
-  LaserCAN has no bus argument and always sits on `"rio"`, where its ID can collide with a
-  TalonFX. `CanIdRegistry` checks that.
+  The LaserCAN IOs take a Systemcore `CANPort`, so its ID can collide with a TalonFX on the same
+  port. `CanIdRegistry` checks that.
 
 ### Beam break (DIO, LaserCAN)
 

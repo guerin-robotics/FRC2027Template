@@ -1,8 +1,8 @@
 # Command Rules
 
 > **These rules describe Commands V3** (`org.wpilib.command3`), which is what the code runs. The
-> template targets WPILib 2027 Beta 1. These rules were derived from the alpha-8 sources.
-> Beta 1 behavior still needs a source comparison and scheduler tests. See
+> template targets WPILib 2027 Beta 1. These rules were derived from the alpha-8 sources and
+> compared with the Beta 1 sources on 2027-01-01; none of them changed. Hardware is untested. See
 > [docs/commands-v3.md](../../docs/commands-v3.md).
 > Do not mix V2 idioms (`Commands.*`, `.withName`, `finallyDo`, `SubsystemBase`) into V3 code.
 

@@ -64,7 +64,7 @@ Two consequences that bite people:
 ## Setpoint Tuning Without Redeploying
 
 Use the mechanism's `tune*` command to find a velocity or position setpoint while the mechanism is
-in front of you. The command is available only in enabled Test mode; it reads a logged dashboard
+in front of you. The command is available only in enabled Utility mode; it reads a logged dashboard
 value and applies it to the mechanism. The lift command also requires the lift to be zeroed.
 
 The dashboard value is a working value, not match configuration. Copy the selected setpoint into
@@ -72,7 +72,7 @@ The dashboard value is a working value, not match configuration. Copy the select
 dashboard value during an event cannot change match behavior. See [tunables.md](tunables.md).
 
 Gains and motion profiles are not dashboard tunables. Use Phoenix Tuner X to explore Phoenix
-device gains, then copy the selected values into the mechanism constants. Tune roboRIO-side
+device gains, then copy the selected values into the mechanism constants. Tune Systemcore-side
 controllers in simulation with `/pid-tune` and commit the selected constants.
 
 ---
@@ -97,18 +97,18 @@ wrong numbers.
 
 ## What The Template Gives You
 
-Six entries are registered on the auto chooser in `RobotContainer`:
+Six Utility OpModes are registered by `OpModes` from `RobotContainer.utilityRoutines()`:
 
-| Chooser entry | What it does |
+| Utility OpMode | What it does |
 |---|---|
 | `Drive Wheel Radius Characterization` | Spins in place, compares gyro rotation to wheel rotation → true wheel radius |
 | `Drive Simple FF Characterization` | Ramps drive current, fits `kS` and `kV` |
 | `Drive SysId (Quasistatic Forward/Reverse)` | WPILib SysId slow ramp |
 | `Drive SysId (Dynamic Forward/Reverse)` | WPILib SysId step |
 
-Select one, enable in **autonomous**, let it run, then **disable to end it**. The FF and
+Select one on the Driver Station under **Utility**, enable, let it run, then **disable to end it**. The FF and
 wheel-radius routines print their results to the driver station console via
-`System.out.println` in a `finallyDo` — they only print when the command ends, so you must
+`System.out.println` in a `whenExited` — they only print when the command ends, so you must
 disable to see output.
 
 Note what is **not** here: there is no built-in steer characterization.
@@ -153,7 +153,7 @@ The three easiest mistakes, all of which produce confident nonsense:
 
 ## Part 0 — Before Any Characterization
 
-### Pigeon 2 mount calibration
+### Pigeon 3 mount calibration
 
 Everything that reads a heading depends on this: odometry, wheel radius characterization,
 `joystickDriveAtAngle`, and every vision rejection filter that uses yaw rate. If the Pigeon
@@ -163,27 +163,24 @@ relative to the robot's, and the error grows the further you drive.
 **Do this before the wheel radius routine, not after.**
 
 1. Robot on a **flat, level** surface. Not the shop floor if the shop floor slopes
-2. In Tuner X, select the Pigeon 2 → **Mount Calibration** → run the wizard. It measures the
+2. In Tuner X, select the Pigeon 3 → **Mount Calibration** → run the wizard. It measures the
    device's orientation and computes yaw/pitch/roll mount offsets
 3. Record the three numbers it reports
 
-Then decide where they live. `TunerConstants` ships with:
+Then set them in code. `TunerConstants` ships with:
 
 ```java
-// Configs for the Pigeon 2; leave this null to skip applying Pigeon 2 configs
-private static final Pigeon2Configuration pigeonConfigs = null;
+private static final Pigeon3Configuration pigeonConfigs = null;
 ```
 
-| Option | Behavior | Tradeoff |
-|---|---|---|
-| Leave `null` | Tuner X writes the calibration to the device; code never overwrites it | Calibration lives only on that physical device. Swap the Pigeon, lose it silently |
-| Set in code | Applied on every boot | Version controlled, survives device swap and firmware reflash. **Preferred** |
-
-To set it in code:
+**`null` resets the calibration.** With `null`, `GyroIOPigeon3` and `GyroIOPigeon2` apply a default
+config on every boot, which sets the mount pose back to zero and erases what Tuner X saved on the
+device. Nothing reports it. Values set in code are applied on every boot instead, and they survive a
+Pigeon swap:
 
 ```java
-private static final Pigeon2Configuration pigeonConfigs =
-    new Pigeon2Configuration()
+private static final Pigeon3Configuration pigeonConfigs =
+    new Pigeon3Configuration()
         .withMountPose(
             new MountPoseConfigs()
                 .withMountPoseYaw(0.0)     // degrees, from Tuner X mount calibration
@@ -214,7 +211,7 @@ guess.
 
 **Prerequisite: the Pigeon must be mount-calibrated first** — this routine derives radius
 from the ratio of gyro rotation to wheel rotation, so a wrong yaw axis produces a
-confidently wrong radius. See [Pigeon 2 mount calibration](#pigeon-2-mount-calibration).
+confidently wrong radius. See [Pigeon 3 mount calibration](#pigeon-3-mount-calibration).
 
 Wheel radius sets the conversion between wheel rotations and meters. A 3% radius error is a
 3% error in every odometry distance, every commanded velocity (`Module` converts a m/s
@@ -228,7 +225,7 @@ setpoint to wheel rot/s by dividing by the radius), and your measured top speed.
 
 1. Robot on carpet with room to spin, all wheels loaded normally (not on blocks — tread
    compression matters)
-2. Select **Drive Wheel Radius Characterization**, enable autonomous
+2. Select the Utility OpMode **Drive Wheel Radius Characterization** and enable
 3. It spins in place, accelerating to 0.25 rad/s. Let it complete **at least two full
    rotations** — more is better
 4. Disable. Read the console:
@@ -295,7 +292,7 @@ steady-state velocity — it fights viscous drag and gearbox losses.
 
 1. Robot on carpet, straight clear path of at least 6–8 m, or on blocks if you only need
    the fit and can't get the space
-2. Select **Drive Simple FF Characterization**, enable autonomous
+2. Select the Utility OpMode **Drive Simple FF Characterization** and enable
 3. It holds 0 A for 2 s to let the modules align, then ramps at `FF_RAMP_RATE` (0.1 A/s)
    while logging velocity and commanded current
 4. Let it run until the robot is moving at a good fraction of free speed, then disable
@@ -660,7 +657,7 @@ shows up as sluggish response and overshoot on direction changes.
 | Symptom | Likely cause |
 |---|---|
 | Gains "look insanely large" | You are reading amps as volts. A steer `kP` in the thousands is normal — it is A per *azimuth rotation* |
-| Characterization prints nothing | You never disabled. Results print in `finallyDo`, on command end |
+| Characterization prints nothing | You never disabled. Results print in `whenExited`, on command end |
 | kV is way off from last season | Gear ratio or `SensorToMechanismRatio` changed, or wheel radius is stale — redo Step 0 |
 | Wheel radius result is absurd | `kDriveGearRatio` is wrong, or the gyro isn't reporting (check `Drive/Gyro/connected`) |
 | Mechanism buzzes at rest | `kP` too high, or `kS` with `UseVelocitySign` on a position loop |

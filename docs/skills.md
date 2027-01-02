@@ -12,9 +12,9 @@ result. A skill proposes; a human confirms. Nothing here replaces the Hard Stops
   explicit confirmation.** If a skill proposes one, read the evidence before saying yes.
 - **Units.** Drive and steer run `TorqueCurrentFOC`, so gains are in **amps**. Always check the unit
   next to a number before comparing it with another one.
-- **There are no tuning or demo flags.** Tuning commands run only in enabled Test mode behind the
-  held dead-man button (`Triggers.tuningEnabled`). In 2027 each one becomes a `@Utility` OpMode.
-  Pre-match, check that the Driver Station is not in Test mode and no tuning OpMode is selected.
+- **There are no tuning or demo flags.** Tuning commands run only in enabled Utility mode behind the
+  held dead-man button (`Triggers.tuningEnabled`). Characterization routines are Utility OpModes.
+  Pre-match, check that the Driver Station is not in Utility mode and no tuning OpMode is selected.
 - Skills that read logs are read-only. Skills that edit code work on a feature branch and finish with
   `./gradlew compileJava`, `spotlessCheck` and `build`.
 
@@ -24,14 +24,14 @@ result. A skill proposes; a human confirms. Nothing here replaces the Hard Stops
 |---|---|---|
 | `/add-subsystem` | A new mechanism | Yes |
 | `/add-command` | A new command or binding on an existing mechanism | Yes |
-| `/pid-tune` | Tuning roboRIO-side controllers in sim | Proposes |
+| `/pid-tune` | Tuning Systemcore-side controllers in sim | Proposes |
 | `/characterize` | kS/kV/kA, wheel radius, SysId → gains, in amps | Proposes |
 | `/camera-calibrate` | `robotToCameraN` transforms | Proposes |
 | `/bline-auto` | BLine autos and follower gains | Yes / proposes |
 | `/debug-match-log` | Root cause of a field problem | No |
 | `/loop-timing` | Why the loop is slower than 50 Hz | No |
 | `/brownout-analysis` | What browned the robot out | No |
-| `/port-commands-v3` | The Commands V3 port, later | Yes |
+| `/port-commands-v3` | Porting V2 code copied in from another repo | Yes |
 
 ---
 
@@ -61,7 +61,7 @@ and check direction, speed and stopping. Test the interrupted case — release m
 the robot — do not deploy them.
 
 **On the robot:** robot on blocks for the first kS/kV run, on the floor for wheel radius and kA.
-Run the characterization autos from the chooser. Fix the wheel radius first; everything after
+Run the characterization routines from the Driver Station Utility list. Fix the wheel radius first; everything after
 depends on it. Provide the log; the skill fits and proposes.
 
 **Double-check:**
@@ -87,7 +87,7 @@ is not usable. Provide the log; the skill proposes transforms.
 **Double-check:**
 - Camera names match the coprocessor, and the `VisionIO` count matches in REAL, SIM and REPLAY.
 - A camera tilted up has **negative** pitch.
-- The Pigeon 2 mount calibration is right — a tilted gyro looks like a camera yaw error.
+- The Pigeon 3 mount calibration is right — a tilted gyro looks like a camera yaw error.
 - Verified at two or more distances; error that grows with distance is rotation, constant error is
   translation.
 - The filter thresholds in `VisionConstants` were not touched.
@@ -98,7 +98,7 @@ is not usable. Provide the log; the skill proposes transforms.
 **Use when:** the loop-overrun alert fires, `LoopTiming/OverrunFraction` is nonzero, or before the
 first drive session of the season.
 
-**In sim:** finds relative hot spots and allocation. A desktop is far faster than a roboRIO, so do
+**In sim:** finds relative hot spots and allocation. A desktop is likely faster than Systemcore, so do
 not judge the 20 ms budget from sim.
 
 **On the robot:** drive normally, including enabling vision and running an auto, then provide the
@@ -130,8 +130,7 @@ log. Keep the battery data from a fresh pack for comparison.
 
 ## `/port-commands-v3`
 
-**Use when:** the team has decided to port, and the 2027 platform bump already runs on V2
-(`docs/2027-migration.md`). Not before.
+**Use when:** bringing in V2 code, such as a 2026 mechanism. This repo itself is already on V3.
 
 **In sim:** this is where most verification happens. Run each ported command, check activation,
 release, timeout, and the log. Replay an old log against the ported code.
@@ -144,8 +143,8 @@ mechanism at a time.
   `periodic()`. The smoke test must prove it.
 - No untimed wait of either kind. Every `WaitResult` is checked.
 - Every command is named, and bound ones are not left on automatic names.
-- BLine event rule kept until BLine-Lib ships V3 support.
-- Signatures re-checked against the current release, not the alpha-7 text in `commands-v3.md`.
+- A command bound to a BLine event does not require the drive.
+- Signatures re-checked if WPILib has moved past the release named in `commands-v3.md`.
 
 ## Existing skills
 
@@ -158,7 +157,7 @@ mechanism at a time.
 
 1. Working tree clean and committed (`BuildConstants.GIT_DIRTY` reads "All changes committed").
 2. `Constants.currentMode` resolves to `REAL`, not `REPLAY`.
-3. Not in Test mode and no tuning OpMode selected.
+3. Not in Utility mode and no tuning OpMode selected.
 4. USB drive in. No USB means no log, and the log is what these skills read.
 5. Robot on blocks and someone on disable for the first enable of any new behavior.
 6. Gains, limits and calibration changed only with a confirmation you can point to.

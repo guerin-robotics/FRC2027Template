@@ -15,7 +15,7 @@ No physical robot behavior changes. No review required.
 
 Examples:
 - Adding a `Logger.recordOutput()` call
-- Adding `.withName()` to a command
+- Improving the name passed to `.named(...)`
 - Fixing a compile error
 - Updating a comment
 - Formatting / import cleanup (via `spotlessApply`)
@@ -32,7 +32,7 @@ Examples:
 - New subsystem files (IO interface, real, sim, subsystem class)
 - New command factory method in an existing commands file
 - New BLine event-trigger binding in `RobotContainer`
-- New BLine auto routine added to the chooser
+- New BLine auto routine added to `BLineAutos.all(...)`
 - Adding a new field to an `@AutoLog` inputs class
 
 **Required:** State what was added in one sentence.
@@ -47,7 +47,7 @@ Examples:
 - Changing a command's internal logic (not its trigger conditions)
 - Modifying a wait sequence (adding/removing a phase)
 - Adding a new button binding
-- Changing the Test-mode gate on a tuning command, or what a tuning OpMode may do
+- Changing the Utility-mode gate on a tuning command, or what a tuning OpMode may do
 - Adding a new `LoggedTrigger`
 - Changing a constant that affects non-critical behavior (idle speeds, etc.)
 
@@ -95,7 +95,7 @@ Examples:
 - Current limit changes (especially raises)
 - Removing `Logger.processInputs()` from any `periodic()`
 - Removing a safety timeout from a `waitUntil()` chain
-- Removing `AllianceFlipUtil` usage and replacing with `DriverStation.getAlliance()`
+- Removing `AllianceFlipUtil` usage and replacing with `MatchState.getAlliance()`
 - Directly modifying BLine path JSON (`deploy/autos`)
 - Removing `BatteryLogger.reportCurrentUsage()` calls
 - Changes to `PhoenixUtil.tryUntilOk()` retry logic

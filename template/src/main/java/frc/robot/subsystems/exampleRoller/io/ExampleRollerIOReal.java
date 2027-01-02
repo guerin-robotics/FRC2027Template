@@ -84,7 +84,7 @@ public class ExampleRollerIOReal implements ExampleRollerIO {
   public ExampleRollerIOReal() {
     // TODO: add the real ID to Constants.CanIds, and pick the bus deliberately — MECHANISM_BUS_A
     // here, or
-    // TunerConstants.kCANBus for the CANivore. The (int, String) constructor is deprecated for
+    // TunerConstants.kCANBus for the drive bus. The (int, String) constructor is deprecated for
     // removal in Phoenix 6; pass a CANBus object.
     // Claim the ID before constructing the device. A duplicate then stops boot with both owners
     // named, instead of two devices half-working on one ID.

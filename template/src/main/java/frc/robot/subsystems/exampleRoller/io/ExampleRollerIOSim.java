@@ -23,9 +23,9 @@ import org.wpilib.units.measure.Voltage;
  * <p><b>This closes a real velocity loop rather than faking one.</b> An earlier version of this
  * scaffold approximated velocity control as {@code appliedVolts = target * 0.1}, which meant the
  * {@code Sim} gains in the constants file were declared and never used, and sim never showed
- * anything about how the mechanism would actually behave. The loop below runs on the roboRIO side
- * at 50 Hz — the real robot's loop runs on the Talon at 1 kHz — so sim will look slightly softer
- * than hardware. That is a known and acceptable difference; the point of sim is to exercise command
+ * anything about how the mechanism would actually behave. The loop below runs in robot code at 50
+ * Hz — the real robot's loop runs on the Talon at 1 kHz — so sim will look slightly softer than
+ * hardware. That is a known and acceptable difference; the point of sim is to exercise command
  * logic and catch unit errors, not to predict gains.
  *
  * <p>Sim gains are separate from the real ones on purpose. This model has no backlash, no belt

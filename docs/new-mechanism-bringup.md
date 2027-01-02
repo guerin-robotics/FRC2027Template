@@ -185,7 +185,7 @@ Work at low output, 1–2 V, with a hand on disable.
 
 ## Phase 2 — Gains
 
-Gains and motion profiles are compiled constants. Explore Phoenix device gains with Tuner X, then copy the selected values into the mechanism constants and commit them. Use `/pid-tune` in simulation for roboRIO-side controllers.
+Gains and motion profiles are compiled constants. Explore Phoenix device gains with Tuner X, then copy the selected values into the mechanism constants and commit them. Use `/pid-tune` in simulation for Systemcore-side controllers.
 
 Full procedure per control mode is in
 [characterization-and-tuning.md](characterization-and-tuning.md) Part 3. The order, briefly:
@@ -268,7 +268,7 @@ property of the mechanism, not a knob the drive team turns.
 
 ## Phase 5 — Write it back
 
-**Tuning-command values are not saved.** The test-mode setpoint command reads a logged dashboard
+**Tuning-command values are not saved.** The Utility-mode setpoint command reads a logged dashboard
 number, but the value is not persistent configuration. When the setpoint is right, copy it into
 `Constants.Setpoints` and commit it. AdvantageKit records the dashboard input under
 `TunableInputs/Tuning/...` if you need to recover it from a log.
@@ -289,7 +289,7 @@ Then:
 | 2 | kS, kV, kA, kG, kP, kI, kD | Subsystem constants, compiled |
 | 3 | Cruise velocity, acceleration | Subsystem constants, compiled |
 | 4 | Tolerances | Subsystem constants, static |
-| 5 | Setpoints the drive team touches | Tune in Test mode, then commit to `Constants.Setpoints` |
+| 5 | Setpoints the drive team touches | Tune in Utility mode, then commit to `Constants.Setpoints` |
 
 ---
 

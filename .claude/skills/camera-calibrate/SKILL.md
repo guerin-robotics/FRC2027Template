@@ -79,7 +79,7 @@ its output to the CAD value:
   Repeat once. If it still disagrees, the camera is not where CAD says (mount flex, bent bracket, or a
   CAD error). Propose the measured value and say why.
 
-Check the Pigeon 2 mount calibration before blaming a camera — a tilted gyro mimics a yaw error.
+Check the Pigeon 3 mount calibration before blaming a camera — a tilted gyro mimics a yaw error.
 See `docs/characterization-and-tuning.md`.
 
 ## Step 4 — Verify in sim and replay

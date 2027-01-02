@@ -379,7 +379,7 @@ Open **AdvantageScope**, connect to the sim, and watch the thing you changed
 actually happen:
 
 - **Commands** schedule and end when they should, with the right names
-  (this is why `.withName()` is mandatory — unnamed commands are invisible).
+  (this is why the name passed to `.named(...)` matters).
 - **Setpoints vs. measurements** on the same plot — oscillation and overshoot
   are visible in sim before they're dangerous on carpet.
 - **Autos** — full routine in sim; a path that clips a wall in sim clips a
@@ -476,7 +476,7 @@ subsystems/myMechanism/
 ├── MyMechanismConstants.java  ← gains, ratios, limits, getFXConfig()
 └── MyMechanismVisualizer.java ← position mechanisms only
 commands/
-└── MyMechanismCommands.java   ← static command factories, all .withName()'d
+└── MyMechanismCommands.java   ← static command factories, all .named(...)'d
 ```
 
 Three scaffolds of these six files live in `template/src/` — `exampleRoller` for anything
@@ -486,7 +486,7 @@ that travels in a line. Copy the one that matches and rename it; see
 `subsystems/vision/` in `src/` is the same pattern in production form.
 
 **The one rule that matters:** hardware objects (`TalonFX`, `CANcoder`,
-`Pigeon2`…) exist ONLY inside `IOReal` classes. A motor import in a subsystem
+`Pigeon3`…) exist ONLY inside `IOReal` classes. A motor import in a subsystem
 file breaks log replay for the whole robot — and log replay is how we've
 caught real match bugs.
 
@@ -565,8 +565,8 @@ review-change, write-test. Fill brackets, don't freestyle.
 offsets, inversions, current limits, safety timeouts,
 `Logger.processInputs()`, BLine path JSON in `deploy/autos`.
 
-**Always:** every `waitUntil` gets `.withTimeout()`. Every command gets
-`.withName()`. Hardware only inside IO classes. Every fixed bug gets a regression
+**Always:** every `waitUntil` gets a timeout. Every command gets a
+useful `.named(...)`. Hardware only inside IO classes. Every fixed bug gets a regression
 test. Every Full Loop change gets a PR.
 
 **Remember:** the AI knows the code, not the robot. Tell it what the robot

@@ -50,7 +50,7 @@ import org.wpilib.units.measure.Distance;
  *   <li>Anything annotated {@code @AutoLogOutput} is called by AdvantageKit every loop whether or
  *       not your code uses it. Do not annotate expensive methods, and delete annotations on methods
  *       that lose their callers — that was a measurable chunk of loop time in 2026.
- *   <li>Never call {@code DriverStation.getAlliance()} here. Use {@link
+ *   <li>Never call {@code MatchState.getAlliance()} here. Use {@link
  *       frc.lib.util.AllianceFlipUtil#shouldFlip()}, which is cached once per loop.
  * </ol>
  *

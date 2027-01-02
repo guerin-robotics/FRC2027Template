@@ -17,6 +17,18 @@ PhotonVision (Orange Pi) → NetworkTables → VisionIOPhotonVision → VisionIO
 → SwerveDrivePoseEstimator → RobotState.getEstimatedPose() → AdvantageScope
 ```
 
+**USB cameras on the Systemcore** replace the first two steps with the Systemcore's built-in vision
+and `VisionIOLimelight`. Sections 1 to 3 are for PhotonVision; for these cameras check instead:
+
+- [ ] The camera shows in the Systemcore web page's Cameras tab, in the port the code names
+      (`Limelight.SYSTEMCORE_USB0` to `SYSTEMCORE_USB3`).
+- [ ] Its pipeline is AprilTag, and its field map is the same field and venue as `FieldConstants`.
+- [ ] You uploaded your own calibration. Supported cameras work on a default one, but the robot reports
+      "uncalibrated" until you do. A red banner means do not trust any 3D result.
+- [ ] With the robot at a known spot, `Vision/Camera0/RobotPoses` matches it. A pose on the opposite
+      side of the field means Limelight changed its field frame; see `VisionIOLimelight`.
+- [ ] There is no simulation for these cameras. SIM mode keeps using PhotonVision's.
+
 ---
 
 ## 1. PhotonVision UI checks (Orange Pi)
