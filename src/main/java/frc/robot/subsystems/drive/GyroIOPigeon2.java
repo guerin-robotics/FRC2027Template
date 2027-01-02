@@ -13,6 +13,7 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
+import com.ctre.phoenix6.configs.Pigeon3Configuration;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import frc.robot.generated.TunerConstants;
 import java.util.Queue;
@@ -34,12 +35,7 @@ public class GyroIOPigeon2 implements GyroIO {
   private final StatusSignal<AngularVelocity> yawVelocity = pigeon.getAngularVelocityZWorld();
 
   public GyroIOPigeon2() {
-    // TunerConstants normally holds a Pigeon 3 config, which a Pigeon 2 cannot use.
-    Object tunerConfig = TunerConstants.DrivetrainConstants.PigeonConfigs;
-    Pigeon2Configuration config =
-        tunerConfig instanceof Pigeon2Configuration pigeon2Config
-            ? pigeon2Config
-            : new Pigeon2Configuration();
+    Pigeon2Configuration config = toPigeon2(TunerConstants.DrivetrainConstants.PigeonConfigs);
     tryUntilOk(5, () -> pigeon.getConfigurator().apply(config, 0.25));
 
     pigeon.getConfigurator().setYaw(0.0);
@@ -48,6 +44,18 @@ public class GyroIOPigeon2 implements GyroIO {
     pigeon.optimizeBusUtilization();
     yawTimestampQueue = PhoenixOdometryThread.getInstance().makeTimestampQueue();
     yawPositionQueue = PhoenixOdometryThread.getInstance().registerSignal(yaw.clone());
+  }
+
+  /** TunerConstants normally holds a Pigeon 3 config. Only its mount pose carries over. */
+  static Pigeon2Configuration toPigeon2(Object tunerConfig) {
+    if (tunerConfig instanceof Pigeon2Configuration pigeon2Config) {
+      return pigeon2Config;
+    }
+    var config = new Pigeon2Configuration();
+    if (tunerConfig instanceof Pigeon3Configuration pigeon3Config) {
+      config.withMountPose(pigeon3Config.MountPose);
+    }
+    return config;
   }
 
   @Override

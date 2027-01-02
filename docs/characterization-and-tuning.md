@@ -175,8 +175,13 @@ private static final Pigeon3Configuration pigeonConfigs = null;
 
 **`null` resets the calibration.** With `null`, `GyroIOPigeon3` and `GyroIOPigeon2` apply a default
 config on every boot, which sets the mount pose back to zero and erases what Tuner X saved on the
-device. Nothing reports it. Values set in code are applied on every boot instead, and they survive a
-Pigeon swap:
+device. Nothing reports it. Values set in code are applied on every boot instead. `GyroIOPigeon2` takes
+its mount pose from the same constant, so the values carry over to the spare.
+
+**Recalibrate after swapping the Pigeon or changing its mount**, then update the values. The old ones
+are only a stand-in, because another device never sits at exactly the same angle.
+
+To set them in code:
 
 ```java
 private static final Pigeon3Configuration pigeonConfigs =
